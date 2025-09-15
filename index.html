@@ -1,0 +1,6945 @@
+<!DOCTYPE html>
+<!--
+	===========================================
+	CALENDARIO SEMANAL DE EMPLEADOS
+	===========================================
+
+	Descripción: Aplicación web para gestionar horarios de empleados en un calendario semanal
+	Funcionalidades principales:
+	- Gestión de empleados (agregar, eliminar, importar/exportar)
+	- Asignación de horarios por turnos (mañana/tarde)
+	- Distribución automática e inteligente de empleados
+	- Configuración de horarios personalizable
+	- Estadísticas y análisis de distribución
+	- Navegación por semanas con fechas
+	- Interfaz responsiva y moderna
+
+	Tecnologías: HTML5, CSS3, JavaScript (Vanilla)
+	Compatibilidad: Navegadores modernos, móviles y escritorio
+
+	Autor: Sistema de gestión de horarios
+	Versión: 2.0 - Mejorada con configuración dinámica
+	===========================================
+-->
+<html lang="es">
+
+<head>
+	<!-- Metadatos básicos del documento -->
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Calendario Semanal de Empleados</title>
+
+	<style>
+		/*
+		=====================================
+		VARIABLES CSS GLOBALES
+		=====================================
+		Sistema de design tokens para mantener consistencia visual
+		y facilitar el mantenimiento del tema
+		*/
+		:root {
+			/* =================================
+			   COLORES PRINCIPALES
+			   ================================= */
+			/* Azul primario - Color principal de la aplicación */
+			--primary-color: #2563eb;
+			--primary-dark: #1e40af;
+			--primary-light: #60a5fa;
+			--primary-rgb: 37, 99, 235;
+
+			/* Verde secundario - Para acciones positivas */
+			--secondary-color: #14b8a6;
+			--secondary-dark: #0f766e;
+			--secondary-rgb: 20, 184, 166;
+
+			/* Rosa accent - Para destacar elementos importantes */
+			--accent-color: #f43f5e;
+			--accent-rgb: 244, 63, 94;
+
+			/* Colores de estado para feedback visual */
+			--warning-color: #f59e0b;
+			/* Amarillo para advertencias */
+			--danger-color: #ef4444;
+			/* Rojo para errores */
+			--success-color: #22c55e;
+			/* Verde para éxito */
+
+			/* =================================
+			   FONDOS Y SUPERFICIES
+			   ================================= */
+			--bg-primary: #ffffff;
+			/* Fondo principal blanco */
+			--bg-secondary: #f8fafc;
+			/* Fondo secundario gris muy claro */
+			--bg-tertiary: #f1f5f9;
+			/* Fondo terciario para contraste */
+			--background-light: #f3f4f6;
+			/* Fondo claro alternativo */
+			--background-dark: #1e293b;
+			/* Fondo oscuro para elementos destacados */
+
+			/* =================================
+			   COLORES DE TEXTO
+			   ================================= */
+			--text-primary: #1e293b;
+			/* Texto principal oscuro */
+			--text-secondary: #64748b;
+			/* Texto secundario gris */
+			--text-light: #94a3b8;
+			/* Texto claro para información menos importante */
+			--text-white: #ffffff;
+			/* Texto blanco para fondos oscuros */
+
+			/* =================================
+			   BORDES Y SEPARADORES
+			   ================================= */
+			--border-color: #e5e7eb;
+			/* Color de borde estándar */
+			--border-light: #f1f5f9;
+			/* Borde claro para separaciones sutiles */
+			--border-strong: #d1d5db;
+			/* Borde más visible para énfasis */
+
+			/* =================================
+			   SISTEMA DE SOMBRAS
+			   ================================= */
+			/* Sombras progresivas para crear jerarquía visual */
+			--shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+			/* Sombra sutil */
+			--shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+			/* Sombra media */
+			--shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.10);
+			/* Sombra grande */
+			--shadow-xl: 0 16px 40px rgba(0, 0, 0, 0.12);
+			/* Sombra extra grande */
+			--shadow-2xl: 0 24px 56px rgba(0, 0, 0, 0.15);
+			/* Sombra máxima */
+
+			/* =================================
+			   RADIOS DE BORDE
+			   ================================= */
+			/* Sistema escalable de radios para elementos UI */
+			--border-radius-sm: 0.5rem;
+			/* 8px - Elementos pequeños */
+			--border-radius-md: 0.75rem;
+			/* 12px - Elementos medianos */
+			--border-radius-lg: 1rem;
+			/* 16px - Elementos grandes */
+			--border-radius-xl: 1.5rem;
+			/* 24px - Elementos extra grandes */
+			--border-radius-2xl: 2rem;
+			/* 32px - Elementos principales */
+
+			/* =================================
+			   SISTEMA DE ESPACIADO
+			   ================================= */
+			/* Espaciado consistente basado en múltiplos de 8px */
+			--spacing-xs: 0.5rem;
+			/* 8px - Espaciado mínimo */
+			--spacing-sm: 0.75rem;
+			/* 12px - Espaciado pequeño */
+			--spacing-md: 1rem;
+			/* 16px - Espaciado estándar */
+			--spacing-lg: 1.5rem;
+			/* 24px - Espaciado grande */
+			--spacing-xl: 2rem;
+			/* 32px - Espaciado extra grande */
+			--spacing-2xl: 3rem;
+			/* 48px - Espaciado muy grande */
+			--spacing-3xl: 4rem;
+			/* 64px - Espaciado máximo */
+
+			/* =================================
+			   TIPOGRAFÍA
+			   ================================= */
+			/* Escala tipográfica coherente para jerarquía visual */
+			--font-size-xs: 0.8rem;
+			/* 12.8px - Texto muy pequeño */
+			--font-size-sm: 0.9rem;
+			/* 14.4px - Texto pequeño */
+			--font-size-base: 1rem;
+			/* 16px - Texto base */
+			--font-size-lg: 1.125rem;
+			/* 18px - Texto grande */
+			--font-size-xl: 1.25rem;
+			/* 20px - Texto extra grande */
+			--font-size-2xl: 1.5rem;
+			/* 24px - Títulos pequeños */
+			--font-size-3xl: 2rem;
+			/* 32px - Títulos medianos */
+			--font-size-4xl: 2.5rem;
+			/* 40px - Títulos grandes */
+		}
+
+		/*
+		=====================================
+		ESTILOS BASE Y RESET
+		=====================================
+		Normalización y configuración base para todos los elementos
+		*/
+
+		/* Reset universal para eliminar estilos por defecto del navegador */
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+			/* Incluir padding y border en el tamaño total */
+		}
+
+		/* Configuración global del documento */
+		html {
+			scroll-behavior: smooth;
+			/* Desplazamiento suave para navegación */
+		}
+
+		/* Estilos base del body */
+		body {
+			/* Fuente del sistema para mejor rendimiento y familiaridad */
+			font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+			/* Gradiente de fondo sutil */
+			background: linear-gradient(135deg, var(--background-light) 0%, #e2e8f0 100%);
+			color: var(--text-primary);
+			line-height: 1.6;
+			/* Mejora la legibilidad */
+			min-height: 100vh;
+			/* Altura mínima de viewport completo */
+			overflow-x: hidden;
+			/* Evitar scroll horizontal no deseado */
+		}
+
+		/*
+		=====================================
+		MEJORAS DE ACCESIBILIDAD
+		=====================================
+		*/
+
+		/* Indicador de foco visible para navegación por teclado */
+		*:focus {
+			outline: 2px solid var(--primary-color);
+			outline-offset: 2px;
+		}
+
+		button:focus,
+		input:focus,
+		select:focus {
+			outline: 2px solid var(--primary-color);
+			outline-offset: 2px;
+		}
+
+		/* Soporte para modo oscuro */
+		@media (prefers-color-scheme: dark) {
+			:root {
+				--background-light: #0f172a;
+				--background-dark: #1e293b;
+				--text-primary: #f8fafc;
+				--text-secondary: #cbd5e1;
+				--text-light: #94a3b8;
+				--border-color: #334155;
+				--border-light: #475569;
+			}
+		}
+
+		/* Contenedor principal mejorado con mejor layout */
+		.app-container {
+			max-width: 100%;
+			margin: 0;
+			min-height: 100vh;
+			display: flex;
+			flex-direction: column;
+			background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--background-light) 100%);
+		}
+
+		/*
+		=====================================
+		LAYOUT PRINCIPAL
+		=====================================
+		Estructura de contenedores principal de la aplicación
+		*/
+
+		/* Contenedor raíz de la aplicación */
+		.container {
+			display: flex;
+			flex-direction: column;
+			/* Layout vertical: header, main, footer */
+			min-height: 100vh;
+			/* Altura completa de viewport */
+		}
+
+		/* Contenedor principal que aloja sidebar y calendario */
+		.main-content {
+			display: flex;
+			flex: 1;
+			/* Ocupa todo el espacio disponible */
+			gap: var(--spacing-lg);
+			/* Espaciado entre sidebar y calendario */
+			padding: 0;
+		}
+
+		/*
+		=====================================
+		SIDEBAR - PANEL DE CONTROL
+		=====================================
+		Barra lateral izquierda con controles y gestión de empleados
+		*/
+		.sidebar {
+			/* Gradiente de fondo atractivo */
+			background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+			color: var(--text-white);
+			padding: var(--spacing-xl);
+			overflow-y: auto;
+			/* Scroll interno si el contenido excede */
+			box-shadow: var(--shadow-xl);
+			position: relative;
+			backdrop-filter: blur(12px);
+			/* Efecto de desenfoque para modernidad */
+			border-radius: 0 var(--border-radius-2xl) var(--border-radius-2xl) 0;
+			/* Bordes redondeados */
+			min-width: 360px;
+			/* Ancho mínimo para funcionalidad */
+			max-width: 420px;
+			/* Ancho máximo para no ocupar demasiado espacio */
+		}
+
+		/* Línea decorativa lateral del sidebar */
+		.sidebar::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			right: 0;
+			width: 2px;
+			height: 100%;
+			background: linear-gradient(180deg, var(--accent-color), var(--secondary-color));
+			border-radius: 1px;
+		}
+
+		/*
+		=====================================
+		SECCIÓN CALENDARIO
+		=====================================
+		Área principal donde se muestra el calendario semanal
+		*/
+		.calendar-section {
+			flex: 1;
+			/* Ocupa todo el espacio restante */
+			padding: var(--spacing-xl);
+			background: var(--bg-primary);
+			border-radius: var(--border-radius-2xl);
+			margin: var(--spacing-lg);
+			box-shadow: var(--shadow-xl);
+			border: 1px solid var(--border-color);
+			display: flex;
+			flex-direction: column;
+		}
+
+		/* Contenedor interno del calendario con layout vertical */
+		.calendar-content {
+			display: flex;
+			flex-direction: column;
+			/* Días arriba, calendario abajo */
+			gap: var(--spacing-lg);
+			flex: 1;
+		}
+
+		/*
+		=====================================
+		CONTROLES DEL SIDEBAR
+		=====================================
+		Sección de controles para gestión de empleados
+		*/
+		.controls {
+			margin: 0 0 var(--spacing-xl) 0;
+			border-radius: var(--border-radius-xl);
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			position: relative;
+			overflow: hidden;
+			/* Para contener efectos visuales */
+			background: rgba(255, 255, 255, 0.1);
+			/* Fondo semitransparente */
+			padding: var(--spacing-xl);
+			backdrop-filter: blur(12px);
+			/* Efecto glass morphism */
+			box-shadow: var(--shadow-lg);
+		}
+
+		/* Efecto visual animado de fondo */
+		.controls::before {
+			content: '';
+			position: absolute;
+			top: -50%;
+			right: -50%;
+			width: 200%;
+			height: 200%;
+			background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
+			animation: rotate 30s linear infinite;
+			/* Rotación lenta continua */
+		}
+
+		/* Animación de rotación para el efecto de fondo */
+		@keyframes rotate {
+			from {
+				transform: rotate(0deg);
+			}
+
+			to {
+				transform: rotate(360deg);
+			}
+		}
+
+		/* Título de la sección de controles */
+		.controls h3 {
+			margin: 0 0 var(--spacing-lg) 0;
+			font-size: var(--font-size-xl);
+			font-weight: 800;
+			color: var(--text-white);
+			position: relative;
+			z-index: 1;
+			text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+			letter-spacing: 0.5px;
+		}
+
+		.controls .input-group {
+			margin-bottom: var(--spacing-lg);
+			position: relative;
+			z-index: 1;
+		}
+
+		.controls .input-group:last-child {
+			margin-bottom: 0;
+		}
+
+		.controls .input-group label {
+			color: var(--text-white);
+			font-weight: 600;
+			font-size: var(--font-size-base);
+			margin-bottom: var(--spacing-sm);
+			display: block;
+			transition: color 0.3s ease;
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+		}
+
+		.controls input[type="text"],
+		.controls input[type="number"] {
+			background: rgba(255, 255, 255, 0.15);
+			border: 2px solid rgba(255, 255, 255, 0.2);
+			border-radius: var(--border-radius-lg);
+			padding: var(--spacing-md) var(--spacing-lg);
+			font-size: var(--font-size-base);
+			width: 100%;
+			transition: all 0.3s ease;
+			backdrop-filter: blur(10px);
+			color: var(--text-white);
+			font-family: inherit;
+		}
+
+		.controls input[type="text"]::placeholder,
+		.controls input[type="number"]::placeholder {
+			color: rgba(255, 255, 255, 0.6);
+		}
+
+		.controls input[type="text"]:focus,
+		.controls input[type="number"]:focus {
+			outline: none;
+			border-color: var(--accent-color);
+			background: rgba(255, 255, 255, 0.2);
+			box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.2);
+			transform: translateY(-1px);
+		}
+
+		.controls .btn-primary {
+			background: linear-gradient(135deg, var(--accent-color), var(--primary-color));
+			border: none;
+			border-radius: var(--border-radius-lg);
+			padding: var(--spacing-md) var(--spacing-xl);
+			color: white;
+			font-weight: 700;
+			font-size: var(--font-size-base);
+			transition: all 0.3s ease;
+			box-shadow: var(--shadow-md);
+			cursor: pointer;
+			position: relative;
+			overflow: hidden;
+			letter-spacing: 0.5px;
+		}
+
+		.controls .btn-primary::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: -100%;
+			width: 100%;
+			height: 100%;
+			background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+			transition: left 0.5s;
+		}
+
+		.controls .btn-primary:hover::before {
+			left: 100%;
+		}
+
+		.controls .btn-primary:hover {
+			transform: translateY(-2px);
+			box-shadow: var(--shadow-lg);
+			background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+		}
+
+		.config-info {
+			font-size: 0.9rem;
+			color: var(--text-secondary);
+			margin-top: 1rem;
+			padding: 1rem 1.25rem;
+			background: var(--bg-secondary);
+			border-radius: 12px;
+			border-left: 4px solid var(--accent-color);
+			backdrop-filter: blur(10px);
+			position: relative;
+			z-index: 1;
+			line-height: 1.5;
+		}
+
+		.action-buttons {
+			margin-top: 1.5rem;
+			display: flex;
+			flex-direction: column;
+			gap: 1rem;
+		}
+
+		.input-group {
+			display: flex;
+			gap: 1rem;
+			align-items: center;
+			flex-wrap: wrap;
+		}
+
+		.input-group.full-width {
+			display: flex;
+			gap: 1rem;
+			align-items: stretch;
+		}
+
+		.input-group.full-width input[type="text"] {
+			flex: 1;
+			min-width: 0;
+		}
+
+		/* Panel de empleados mejorado */
+		.employees-panel {
+			margin: var(--spacing-lg) 0;
+			background: rgba(255, 255, 255, 0.1);
+			border-radius: var(--border-radius-2xl);
+			padding: var(--spacing-xl);
+			box-shadow: var(--shadow-lg);
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			position: relative;
+			overflow: hidden;
+			backdrop-filter: blur(12px);
+		}
+
+		.employees-panel::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			height: 4px;
+			background: linear-gradient(90deg, var(--accent-color), var(--primary-color));
+			border-radius: var(--border-radius-2xl) var(--border-radius-2xl) 0 0;
+		}
+
+		.employees-panel h3 {
+			color: var(--text-white);
+			margin: 0 0 var(--spacing-lg) 0;
+			font-size: var(--font-size-xl);
+			font-weight: 800;
+			display: flex;
+			align-items: center;
+			gap: var(--spacing-md);
+			position: relative;
+			text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+			letter-spacing: 0.5px;
+		}
+
+		.employees-panel h3::after {
+			content: '';
+			flex: 1;
+			height: 2px;
+			background: linear-gradient(90deg, rgba(255, 255, 255, 0.3), transparent);
+			margin-left: var(--spacing-md);
+			border-radius: 1px;
+		}
+
+		.days-section h3 {
+			color: var(--text-primary);
+			margin-bottom: 1rem;
+			font-size: 1.2rem;
+			font-weight: 600;
+		}
+
+		.empty-state {
+			color: var(--text-secondary);
+			font-size: 1rem;
+			font-weight: 500;
+			text-align: center;
+			opacity: 0.7;
+			padding: 2rem;
+			background: var(--bg-secondary);
+			border-radius: 12px;
+			border: 2px dashed var(--border-color);
+		}
+
+		/* Pool de empleados mejorado */
+		.employees-pool {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--spacing-md);
+			padding: var(--spacing-lg);
+			background: rgba(255, 255, 255, 0.08);
+			border: 2px dashed rgba(255, 255, 255, 0.3);
+			border-radius: var(--border-radius-xl);
+			min-height: 160px;
+			position: relative;
+			transition: all 0.3s ease;
+			backdrop-filter: blur(10px);
+		}
+
+		.employees-pool:empty::before {
+			content: '👥 Agrega empleados para comenzar';
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			transform: translate(-50%, -50%);
+			color: rgba(255, 255, 255, 0.7);
+			font-size: var(--font-size-lg);
+			font-weight: 600;
+			text-align: center;
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+		}
+
+		.employees-pool:not(:empty) {
+			border-style: solid;
+			border-color: rgba(255, 255, 255, 0.4);
+			background: rgba(255, 255, 255, 0.12);
+		}
+
+		/* Tarjetas de empleados mejoradas */
+		.employee-card {
+			display: flex;
+			align-items: center;
+			gap: var(--spacing-sm);
+			padding: var(--spacing-md) var(--spacing-lg);
+			background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+			color: white;
+			border-radius: var(--border-radius-xl);
+			cursor: grab;
+			transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+			font-size: var(--font-size-base);
+			font-weight: 700;
+			user-select: none;
+			position: relative;
+			box-shadow: var(--shadow-md);
+			overflow: hidden;
+			border: 1.5px solid rgba(255, 255, 255, 0.2);
+			backdrop-filter: blur(8px);
+			text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+		}
+
+		.employee-card::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: -100%;
+			width: 100%;
+			height: 100%;
+			background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+			transition: left 0.6s ease;
+		}
+
+		.employee-card:hover {
+			transform: translateY(-4px) scale(1.05);
+			box-shadow: var(--shadow-lg);
+			border-color: rgba(255, 255, 255, 0.4);
+		}
+
+		.employee-card:hover::before {
+			left: 100%;
+		}
+
+		.employee-card:active {
+			cursor: grabbing;
+			transform: rotate(5deg) scale(0.95);
+		}
+
+		.employee-card.dragging {
+			opacity: 0.6;
+			transform: rotate(8deg) scale(1.1);
+			z-index: 1000;
+			box-shadow: var(--shadow-xl);
+		}
+
+		.employee-card .remove-btn {
+			background: rgba(244, 63, 94, 0.3);
+			border: none;
+			color: white;
+			border-radius: 50%;
+			width: 26px;
+			height: 26px;
+			cursor: pointer;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: var(--font-size-sm);
+			font-weight: bold;
+			transition: all 0.3s ease;
+			position: relative;
+			z-index: 2;
+			backdrop-filter: blur(4px);
+		}
+
+		.employee-card .remove-btn:hover {
+			background: var(--danger-color);
+			transform: scale(1.2);
+			box-shadow: var(--shadow-md);
+		}
+
+		/* === DÍAS DE LA SEMANA === */
+		.days-section {
+			margin-bottom: var(--spacing-md);
+		}
+
+		.days-grid {
+			display: grid;
+			grid-template-columns: repeat(5, 1fr);
+			gap: var(--spacing-sm);
+			padding: var(--spacing-sm);
+		}
+
+		.day-slot {
+			background: rgba(255, 255, 255, 0.1);
+			border: 2px solid rgba(255, 255, 255, 0.2);
+			border-radius: var(--border-radius-lg);
+			padding: var(--spacing-sm);
+			transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+			box-shadow: var(--shadow-md);
+			position: relative;
+			overflow: hidden;
+			min-height: 120px;
+			backdrop-filter: blur(12px);
+		}
+
+		.day-slot::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			height: 4px;
+			background: linear-gradient(90deg, var(--accent-color), var(--primary-color));
+			border-radius: var(--border-radius-xl) var(--border-radius-xl) 0 0;
+		}
+
+		.day-slot:hover {
+			transform: translateY(-6px);
+			box-shadow: var(--shadow-xl);
+			border-color: rgba(255, 255, 255, 0.4);
+		}
+
+		.day-slot.drag-over {
+			border-color: var(--accent-color);
+			background: rgba(244, 63, 94, 0.15);
+			transform: translateY(-8px) scale(1.02);
+			box-shadow: var(--shadow-2xl);
+			animation: pulse-glow 1.5s infinite;
+		}
+
+		@keyframes pulse-glow {
+
+			0%,
+			100% {
+				box-shadow: var(--shadow-xl), 0 0 0 0 rgba(244, 63, 94, 0.4);
+			}
+
+			50% {
+				box-shadow: var(--shadow-2xl), 0 0 0 12px rgba(244, 63, 94, 0.1);
+			}
+		}
+
+		.day-slot h4 {
+			text-align: center;
+			margin: 0 0 var(--spacing-xs) 0;
+			color: var(--text-white);
+			text-transform: capitalize;
+			font-size: var(--font-size-sm);
+			font-weight: 800;
+			letter-spacing: 0.5px;
+			position: relative;
+			padding-bottom: var(--spacing-xs);
+			text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+		}
+
+		.day-slot h4::after {
+			content: '';
+			position: absolute;
+			bottom: 0;
+			left: 50%;
+			transform: translateX(-50%);
+			width: 30px;
+			height: 2px;
+			background: linear-gradient(90deg, var(--accent-color), var(--primary-color));
+			border-radius: 2px;
+		}
+
+		.day-employees {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--spacing-xs);
+			min-height: 60px;
+			padding: var(--spacing-sm);
+			background: rgba(0, 0, 0, 0.1);
+			border-radius: var(--border-radius-md);
+			border: 2px dashed transparent;
+			transition: all 0.3s ease;
+			position: relative;
+			backdrop-filter: blur(8px);
+		}
+
+		.day-employees:empty::before {
+			content: '📋 Arrastra empleados';
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			transform: translate(-50%, -50%);
+			color: var(--text-muted);
+			font-size: var(--font-size-xs);
+			font-weight: 600;
+			text-align: center;
+			opacity: 0.8;
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+		}
+
+		.day-slot.drag-over .day-employees {
+			border-color: var(--accent-color);
+			background: rgba(244, 63, 94, 0.1);
+		}
+
+		.day-employee-tag {
+			padding: var(--spacing-sm) var(--spacing-md);
+			background: linear-gradient(135deg,
+					rgba(136, 19, 55, 0.9),
+					rgba(244, 63, 94, 0.9));
+			color: var(--text-white);
+			border-radius: var(--border-radius-lg);
+			font-size: var(--font-size-sm);
+			font-weight: 700;
+			display: flex;
+			align-items: center;
+			gap: var(--spacing-xs);
+			transition: all 0.3s ease;
+			box-shadow: var(--shadow-md);
+			position: relative;
+			overflow: hidden;
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+		}
+
+		.day-employee-tag::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: -100%;
+			width: 100%;
+			height: 100%;
+			background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+			transition: left 0.5s ease;
+		}
+
+		.day-employee-tag:hover {
+			transform: translateY(-3px);
+			box-shadow: var(--shadow-lg);
+		}
+
+		.day-employee-tag:hover::before {
+			left: 100%;
+		}
+
+		.day-employee-tag button {
+			background: rgba(255, 255, 255, 0.2) !important;
+			border: none !important;
+			color: white !important;
+			cursor: pointer !important;
+			margin-left: 0.5rem !important;
+			width: 20px !important;
+			height: 20px !important;
+			border-radius: 50% !important;
+			display: flex !important;
+			align-items: center !important;
+			justify-content: center !important;
+			font-size: 0.75rem !important;
+			transition: all 0.2s ease !important;
+		}
+
+		.day-employee-tag button:hover {
+			background: rgba(239, 68, 68, 0.8) !important;
+			transform: scale(1.2) !important;
+		}
+
+		.day-controls {
+			display: flex;
+			gap: var(--spacing-xs);
+			margin-top: var(--spacing-lg);
+			justify-content: center;
+		}
+
+		.btn-day {
+			padding: var(--spacing-xs) var(--spacing-md);
+			border: none;
+			border-radius: var(--border-radius-md);
+			cursor: pointer;
+			font-size: var(--font-size-xs);
+			font-weight: 700;
+			transition: all 0.3s ease;
+			background: rgba(255, 255, 255, 0.1);
+			color: var(--text-white);
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			backdrop-filter: blur(8px);
+		}
+
+		.btn-day:hover {
+			background: var(--accent-color);
+			color: var(--text-white);
+			transform: translateY(-2px);
+			box-shadow: var(--shadow-md);
+		}
+
+		input[type="text"] {
+			padding: var(--spacing-md);
+			border: 2px solid rgba(255, 255, 255, 0.2);
+			border-radius: var(--border-radius-lg);
+			font-size: var(--font-size-md);
+			width: 100%;
+			max-width: 280px;
+			background: rgba(255, 255, 255, 0.1);
+			color: var(--text-white);
+			transition: all 0.3s ease;
+			backdrop-filter: blur(10px);
+		}
+
+		input[type="text"]:focus {
+			border-color: var(--accent-color);
+			outline: none;
+			box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.2);
+		}
+
+		input[type="number"] {
+			padding: var(--spacing-md);
+			border: 2px solid rgba(255, 255, 255, 0.2);
+			border-radius: var(--border-radius-lg);
+			font-size: var(--font-size-md);
+			width: 120px;
+			text-align: center;
+			background: rgba(255, 255, 255, 0.1);
+			color: var(--text-white);
+			transition: all 0.3s ease;
+			backdrop-filter: blur(10px);
+		}
+
+		input[type="number"]:focus {
+			border-color: var(--accent-color);
+			outline: none;
+			box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.2);
+		}
+
+		label {
+			font-weight: 700;
+			color: var(--text-white);
+			font-size: var(--font-size-md);
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+		}
+
+		button {
+			padding: var(--spacing-md) var(--spacing-xl);
+			border: none;
+			border-radius: var(--border-radius-lg);
+			cursor: pointer;
+			font-size: var(--font-size-md);
+			font-weight: 700;
+			transition: all 0.3s ease;
+		}
+
+		.btn-primary {
+			background: linear-gradient(135deg, var(--accent-color), var(--primary-color));
+			color: var(--text-white);
+			box-shadow: var(--shadow-lg);
+		}
+
+		.btn-primary:hover {
+			background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+			transform: translateY(-3px);
+			box-shadow: var(--shadow-xl);
+		}
+
+		.btn-success {
+			background: linear-gradient(135deg, #10b981, #059669);
+			color: var(--text-white);
+			box-shadow: var(--shadow-md);
+		}
+
+		.btn-success:hover {
+			background: linear-gradient(135deg, #059669, #047857);
+			transform: translateY(-2px);
+			box-shadow: var(--shadow-lg);
+		}
+
+		.btn-ultra-balanced {
+			background: linear-gradient(135deg, #667eea, #764ba2);
+			color: var(--text-white);
+			border: none;
+			border-radius: var(--border-radius-lg);
+			padding: var(--spacing-xs) var(--spacing-sm);
+			font-weight: 700;
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+			transition: all 0.3s ease;
+			box-shadow: var(--shadow-md);
+		}
+
+		.btn-ultra-balanced:hover {
+			transform: translateY(-2px);
+			box-shadow: var(--shadow-lg);
+			background: linear-gradient(135deg, #5a67d8, #6b46c1);
+		}
+
+		.btn-warning {
+			background: linear-gradient(135deg, #f59e0b, #d97706);
+			color: var(--text-white);
+			box-shadow: var(--shadow-md);
+		}
+
+		.btn-warning:hover {
+			background: linear-gradient(135deg, #d97706, #b45309);
+			transform: translateY(-2px);
+			box-shadow: var(--shadow-lg);
+		}
+
+		.btn-danger {
+			background: linear-gradient(135deg, #ef4444, #dc2626);
+			color: var(--text-white);
+			box-shadow: var(--shadow-md);
+		}
+
+		.btn-danger:hover {
+			background: linear-gradient(135deg, #dc2626, #b91c1c);
+			transform: translateY(-2px);
+			box-shadow: var(--shadow-lg);
+		}
+
+		.employees-list {
+			padding: var(--spacing-lg) var(--spacing-xl);
+			background: rgba(255, 255, 255, 0.05);
+			border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+			backdrop-filter: blur(10px);
+		}
+
+		.config-info {
+			margin-top: var(--spacing-sm);
+			font-size: var(--font-size-xs);
+			color: var(--text-muted);
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+		}
+
+		.employee-tag {
+			display: inline-block;
+			background: linear-gradient(135deg,
+					rgba(136, 19, 55, 0.9),
+					rgba(244, 63, 94, 0.9));
+			color: var(--text-white);
+			padding: var(--spacing-xs) var(--spacing-sm);
+			margin: var(--spacing-xs);
+			border-radius: var(--border-radius-xl);
+			font-size: var(--font-size-xs);
+			font-weight: 700;
+			border: 2px solid rgba(255, 255, 255, 0.3);
+			box-shadow: var(--shadow-sm);
+			transition: all 0.3s ease;
+			backdrop-filter: blur(8px);
+		}
+
+		.employee-tag:hover {
+			transform: translateY(-2px);
+			box-shadow: var(--shadow-md);
+		}
+
+		.schedule-legend {
+			padding: var(--spacing-md) var(--spacing-lg);
+			background: rgba(255, 255, 255, 0.1);
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			border-radius: var(--border-radius-lg);
+			margin: 0 0 var(--spacing-md) 0;
+			backdrop-filter: blur(12px);
+			box-shadow: var(--shadow-sm);
+		}
+
+		.schedule-legend h4 {
+			margin: 0 0 var(--spacing-xs) 0;
+			color: var(--text-white);
+			font-size: var(--font-size-sm);
+			font-weight: 800;
+			text-align: center;
+			text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+		}
+
+		.legend-items {
+			display: flex;
+			justify-content: center;
+			gap: var(--spacing-md);
+			flex-wrap: wrap;
+		}
+
+		.legend-item {
+			display: flex;
+			align-items: center;
+			gap: var(--spacing-xs);
+			padding: var(--spacing-xs) var(--spacing-sm);
+			border-radius: var(--border-radius-md);
+			background: rgba(255, 255, 255, 0.1);
+			backdrop-filter: blur(8px);
+		}
+
+		.legend-color {
+			width: 24px;
+			height: 24px;
+			border-radius: var(--border-radius-sm);
+			border: 1px solid rgba(255, 255, 255, 0.2);
+		}
+
+		.morning-indicator {
+			background: linear-gradient(135deg, #e0f2fe 0%, #81d4fa 100%);
+		}
+
+		.afternoon-indicator {
+			background: linear-gradient(135deg, #fff8e1 0%, #ffcc02 100%);
+		}
+
+		.legend-text {
+			font-size: var(--font-size-xs);
+			font-weight: 700;
+			color: var(--text-white);
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+		}
+
+		.calendar {
+			overflow-x: auto;
+			border-radius: var(--border-radius-2xl);
+			box-shadow: var(--shadow-2xl);
+			background: rgba(255, 255, 255, 0.1);
+			backdrop-filter: blur(12px);
+		}
+
+		/* === NAVEGACIÓN DE SEMANAS ENCIMA DEL CALENDARIO === */
+		.week-navigation-header {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 1rem;
+			padding: 1rem;
+			background: rgba(255, 255, 255, 0.1);
+			backdrop-filter: blur(12px);
+			border-radius: var(--border-radius-xl);
+			margin-bottom: 0.5rem;
+			border: 1px solid rgba(255, 255, 255, 0.2);
+		}
+
+		.btn-week-nav {
+			background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+			color: white;
+			border: none;
+			width: 40px;
+			height: 40px;
+			border-radius: 50%;
+			cursor: pointer;
+			font-size: 1.2rem;
+			font-weight: 600;
+			transition: all 0.3s ease;
+			box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		.btn-week-nav:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 4px 8px rgba(59, 130, 246, 0.4);
+			background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+		}
+
+		.btn-week-nav:active {
+			transform: translateY(0);
+		}
+
+		#weekDisplayHeader {
+			font-weight: 700;
+			color: var(--text-white);
+			background: rgba(255, 255, 255, 0.2);
+			padding: 0.8rem 1.5rem;
+			border-radius: var(--border-radius-xl);
+			border: 1px solid rgba(255, 255, 255, 0.3);
+			min-width: 180px;
+			text-align: center;
+			font-size: 1rem;
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+		}
+
+		@media (max-width: 768px) {
+			.week-navigation-header {
+				padding: 0.8rem;
+				gap: 0.8rem;
+			}
+
+			.btn-week-nav {
+				width: 35px;
+				height: 35px;
+				font-size: 1rem;
+			}
+
+			#weekDisplayHeader {
+				font-size: 0.9rem;
+				padding: 0.6rem 1rem;
+				min-width: 140px;
+			}
+		}
+
+		.calendar-table {
+			width: 100%;
+			border-collapse: separate;
+			border-spacing: 0;
+			min-width: 800px;
+			border-radius: var(--border-radius-xl);
+			overflow: hidden;
+		}
+
+		.calendar-table th,
+		.calendar-table td {
+			border: 1px solid rgba(255, 255, 255, 0.1);
+			padding: var(--spacing-sm);
+			text-align: center;
+			vertical-align: middle;
+			position: relative;
+			transition: all 0.3s ease;
+		}
+
+		.calendar-table th {
+			background: linear-gradient(135deg, var(--accent-color), var(--primary-color));
+			color: var(--text-white);
+			font-weight: 800;
+			font-size: var(--font-size-sm);
+			position: sticky;
+			top: 0;
+			z-index: 10;
+			text-transform: uppercase;
+			letter-spacing: 1px;
+			text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+		}
+
+		.hour-column {
+			background: rgba(255, 255, 255, 0.05);
+			font-weight: 800;
+			width: 140px;
+			position: sticky;
+			left: 0;
+			z-index: 5;
+			font-size: var(--font-size-sm);
+			text-align: center;
+			border-right: 2px solid rgba(255, 255, 255, 0.2);
+			color: var(--text-white);
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+		}
+
+		/* Estilos para franjas horarias */
+		.hour-column.morning-shift {
+			background: linear-gradient(135deg, rgba(227, 242, 253, 0.2) 0%, rgba(187, 222, 251, 0.2) 100%);
+			color: #81d4fa;
+			font-weight: 800;
+		}
+
+		.hour-column.afternoon-shift {
+			background: linear-gradient(135deg, rgba(255, 248, 225, 0.2) 0%, rgba(255, 204, 2, 0.2) 100%);
+			color: #ffcc02;
+			font-weight: 800;
+		}
+
+		.day-cell.morning-shift {
+			background: rgba(255, 255, 255, 0.05);
+			border-left: 4px solid #81d4fa;
+		}
+
+		.day-cell.afternoon-shift {
+			background: rgba(255, 255, 255, 0.05);
+			border-left: 4px solid #ffcc02;
+		}
+
+		.day-cell {
+			width: 140px;
+			height: 70px;
+			position: relative;
+			background: rgba(255, 255, 255, 0.03);
+			transition: all 0.3s ease;
+			cursor: pointer;
+		}
+
+		.day-cell:hover {
+			background: rgba(255, 255, 255, 0.1);
+			transform: scale(1.02);
+			box-shadow: var(--shadow-md);
+		}
+
+		.employee-assignment {
+			background: linear-gradient(135deg, var(--accent-color), rgba(100, 181, 246, 0.9));
+			border-radius: var(--border-radius-lg);
+			padding: var(--spacing-xs) var(--spacing-sm);
+			margin: var(--spacing-xs);
+			font-size: var(--font-size-xs);
+			font-weight: 700;
+			color: var(--text-white);
+			display: block;
+			word-wrap: break-word;
+			text-align: center;
+			line-height: 1.3;
+			box-shadow: var(--shadow-sm);
+			transition: all 0.3s ease;
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+			cursor: pointer;
+			position: relative;
+		}
+
+		.employee-assignment::after {
+			content: '✨';
+			position: absolute;
+			top: -2px;
+			right: -2px;
+			font-size: 10px;
+			opacity: 0.7;
+		}
+
+		.employee-assignment:hover {
+			transform: translateY(-1px);
+			box-shadow:
+				0 4px 12px rgba(0, 0, 0, 0.15),
+				0 2px 6px rgba(0, 0, 0, 0.1);
+			border-color: rgba(255, 255, 255, 0.4);
+		}
+
+		.employee-assignment:hover::after {
+			opacity: 1;
+			content: '🔄';
+		}
+
+		.employee-assignment:active {
+			transform: translateY(0);
+		}
+
+		/* === ESTILOS PARA BOTONES DE INTERCAMBIO === */
+		.swap-button {
+			position: absolute;
+			top: var(--spacing-xs);
+			right: var(--spacing-xs);
+			width: 28px;
+			height: 28px;
+			background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+			border: none;
+			border-radius: 50%;
+			color: var(--text-white);
+			font-size: var(--font-size-xs);
+			font-weight: 800;
+			cursor: pointer;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			opacity: 0;
+			transition: all 0.3s ease;
+			z-index: 10;
+			box-shadow: var(--shadow-md);
+			border: 2px solid rgba(255, 255, 255, 0.3);
+		}
+
+		.day-cell:hover .swap-button {
+			opacity: 1;
+			transform: scale(1.1);
+		}
+
+		.swap-button:hover {
+			background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+			transform: scale(1.2);
+			box-shadow: var(--shadow-lg);
+		}
+
+		.swap-button.active {
+			background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+			opacity: 1;
+			animation: pulse-swap 1.5s infinite;
+			transform: scale(1.1);
+		}
+
+		@keyframes pulse-swap {
+
+			0%,
+			100% {
+				transform: scale(1.1);
+				box-shadow: var(--shadow-md);
+			}
+
+			50% {
+				transform: scale(1.3);
+				box-shadow: var(--shadow-xl);
+			}
+		}
+
+		.day-cell.swap-source {
+			background: linear-gradient(135deg, rgba(255, 248, 225, 0.3) 0%, rgba(255, 204, 2, 0.3) 100%);
+			border: 3px solid #ffcc02;
+			animation: highlight-source 1.5s infinite;
+			transform: scale(1.02);
+		}
+
+		.day-cell.swap-target {
+			background: linear-gradient(135deg, rgba(232, 245, 232, 0.3) 0%, rgba(129, 199, 132, 0.3) 100%);
+			border: 3px solid #4caf50;
+			cursor: pointer;
+			transform: scale(1.02);
+		}
+
+		.day-cell.swap-target:hover {
+			background: linear-gradient(135deg, rgba(200, 230, 201, 0.4) 0%, rgba(102, 187, 106, 0.4) 100%);
+			transform: scale(1.05);
+		}
+
+		@keyframes highlight-source {
+
+			0%,
+			100% {
+				box-shadow: 0 0 0 0 rgba(255, 204, 2, 0.4);
+			}
+
+			50% {
+				box-shadow: 0 0 0 12px rgba(255, 204, 2, 0.2);
+			}
+		}
+
+		.swap-instruction {
+			position: fixed;
+			top: var(--spacing-2xl);
+			left: 50%;
+			transform: translateX(-50%);
+			background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+			color: var(--text-white);
+			padding: var(--spacing-lg) var(--spacing-2xl);
+			border-radius: var(--border-radius-full);
+			font-weight: 800;
+			font-size: var(--font-size-md);
+			z-index: 1000;
+			box-shadow: var(--shadow-2xl);
+			border: 2px solid rgba(255, 255, 255, 0.3);
+			display: none;
+			animation: slideDown 0.3s ease;
+			backdrop-filter: blur(12px);
+		}
+
+		@keyframes slideDown {
+			from {
+				transform: translateX(-50%) translateY(-24px);
+				opacity: 0;
+			}
+
+			to {
+				transform: translateX(-50%) translateY(0);
+				opacity: 1;
+			}
+		}
+
+		@keyframes slideUp {
+			from {
+				transform: translateX(-50%) translateY(0);
+				opacity: 1;
+			}
+
+			to {
+				transform: translateX(-50%) translateY(-24px);
+				opacity: 0;
+			}
+		}
+
+		.swap-instruction .close-btn {
+			background: rgba(255, 255, 255, 0.2);
+			border: none;
+			color: var(--text-white);
+			border-radius: 50%;
+			width: 28px;
+			height: 28px;
+			margin-left: var(--spacing-lg);
+			cursor: pointer;
+			font-size: var(--font-size-xs);
+			font-weight: 800;
+			transition: all 0.3s ease;
+		}
+
+		.swap-instruction .close-btn:hover {
+			background: rgba(255, 255, 255, 0.3);
+			transform: scale(1.1);
+		}
+
+		/* === ESTILOS PARA SELECTOR DE EMPLEADOS === */
+		.employee-selector-modal {
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(0, 0, 0, 0.7);
+			backdrop-filter: blur(8px);
+			display: none;
+			justify-content: center;
+			align-items: center;
+			z-index: 10000;
+			animation: fadeIn 0.3s ease;
+		}
+
+		.employee-selector-modal.active {
+			display: flex;
+		}
+
+		.employee-selector-modal.show {
+			display: flex;
+		}
+
+		.employee-selector-content {
+			background: linear-gradient(135deg,
+					rgba(255, 255, 255, 0.95) 0%,
+					rgba(248, 250, 252, 0.95) 100%);
+			border-radius: 20px;
+			padding: 2rem;
+			max-width: 500px;
+			width: 90%;
+			max-height: 70vh;
+			overflow-y: auto;
+			box-shadow:
+				0 20px 40px rgba(0, 0, 0, 0.15),
+				0 8px 20px rgba(0, 0, 0, 0.1);
+			border: 1px solid rgba(255, 255, 255, 0.3);
+			animation: slideIn 0.3s ease;
+		}
+
+		@keyframes fadeIn {
+			from {
+				opacity: 0;
+			}
+
+			to {
+				opacity: 1;
+			}
+		}
+
+		@keyframes slideIn {
+			from {
+				opacity: 0;
+				transform: translateY(-20px) scale(0.95);
+			}
+
+			to {
+				opacity: 1;
+				transform: translateY(0) scale(1);
+			}
+		}
+
+		.employee-selector-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 1.5rem;
+			padding-bottom: 1rem;
+			border-bottom: 2px solid rgba(59, 130, 246, 0.2);
+		}
+
+		.employee-selector-header h3 {
+			margin: 0;
+			color: #1e293b;
+			font-size: 1.4rem;
+			font-weight: 700;
+		}
+
+		.employee-selector-header .close-btn {
+			background: rgba(239, 68, 68, 0.1);
+			color: #ef4444;
+			border: none;
+			border-radius: 50%;
+			width: 32px;
+			height: 32px;
+			cursor: pointer;
+			font-size: 1.2rem;
+			font-weight: 800;
+			transition: all 0.3s ease;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		.employee-selector-header .close-btn:hover {
+			background: rgba(239, 68, 68, 0.2);
+			transform: scale(1.1);
+		}
+
+		.employee-selector-body p {
+			margin-bottom: 1.5rem;
+			color: #64748b;
+			font-size: 1rem;
+			text-align: center;
+		}
+
+		.available-employees-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 1rem;
+			max-height: 300px;
+			overflow-y: auto;
+		}
+
+		.available-employee-option {
+			padding: 1rem 1.2rem;
+			border-radius: 12px;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			font-weight: 600;
+			text-align: center;
+			border: 2px solid rgba(255, 255, 255, 0.3);
+			position: relative;
+			overflow: hidden;
+		}
+
+		.available-employee-option:hover {
+			transform: translateY(-2px);
+			box-shadow:
+				0 8px 20px rgba(0, 0, 0, 0.1),
+				0 4px 10px rgba(0, 0, 0, 0.05);
+		}
+
+		.available-employee-option.current-employee {
+			opacity: 0.5;
+			cursor: not-allowed;
+			border-color: rgba(156, 163, 175, 0.5);
+		}
+
+		.available-employee-option.current-employee::after {
+			content: '✓ Actual';
+			position: absolute;
+			top: 5px;
+			right: 8px;
+			font-size: 0.7rem;
+			color: #6b7280;
+			font-weight: 500;
+		}
+
+		/* Estilos para opciones de empleado en modal de cambio */
+		.employee-option {
+			padding: 1rem 1.2rem;
+			border-radius: 12px;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			font-weight: 600;
+			text-align: center;
+			border: 2px solid rgba(255, 255, 255, 0.3);
+			position: relative;
+			overflow: hidden;
+			margin-bottom: 0.8rem;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+
+		.employee-option:hover {
+			transform: translateY(-2px);
+			box-shadow:
+				0 8px 20px rgba(0, 0, 0, 0.1),
+				0 4px 10px rgba(0, 0, 0, 0.05);
+			border-color: rgba(255, 255, 255, 0.6);
+		}
+
+		.employee-option:active {
+			transform: translateY(0);
+			box-shadow:
+				0 4px 10px rgba(0, 0, 0, 0.1),
+				0 2px 5px rgba(0, 0, 0, 0.05);
+		}
+
+		.employee-option .employee-name {
+			font-size: 1rem;
+			font-weight: 700;
+		}
+
+		.employee-option .employee-badge {
+			font-size: 0.8rem;
+			padding: 0.2rem 0.6rem;
+			background: rgba(255, 255, 255, 0.3);
+			border-radius: 12px;
+			font-weight: 500;
+		}
+
+		@media (max-width: 768px) {
+			.employee-selector-content {
+				padding: 1.5rem;
+				margin: 1rem;
+			}
+
+			.available-employees-grid {
+				grid-template-columns: 1fr;
+			}
+		}
+
+		/* === ESTILOS PARA MODAL DE CONFIGURACIÓN === */
+		.settings-modal {
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(0, 0, 0, 0.7);
+			backdrop-filter: blur(8px);
+			display: none;
+			justify-content: center;
+			align-items: center;
+			z-index: 10000;
+			animation: fadeIn 0.3s ease;
+		}
+
+		.settings-modal.active {
+			display: flex;
+		}
+
+		.settings-content {
+			background: linear-gradient(135deg,
+					rgba(255, 255, 255, 0.95) 0%,
+					rgba(248, 250, 252, 0.95) 100%);
+			border-radius: 20px;
+			padding: 2rem;
+			max-width: 500px;
+			width: 90%;
+			max-height: 80vh;
+			overflow-y: auto;
+			box-shadow:
+				0 20px 40px rgba(0, 0, 0, 0.15),
+				0 8px 20px rgba(0, 0, 0, 0.1);
+			border: 1px solid rgba(255, 255, 255, 0.3);
+			animation: slideIn 0.3s ease;
+		}
+
+		.settings-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 1.5rem;
+			padding-bottom: 1rem;
+			border-bottom: 2px solid rgba(59, 130, 246, 0.2);
+		}
+
+		.settings-header h3 {
+			margin: 0;
+			color: #1e293b;
+			font-size: 1.4rem;
+			font-weight: 700;
+		}
+
+		.settings-header .close-btn {
+			background: rgba(239, 68, 68, 0.1);
+			color: #ef4444;
+			border: none;
+			border-radius: 50%;
+			width: 32px;
+			height: 32px;
+			cursor: pointer;
+			font-size: 1.2rem;
+			font-weight: 800;
+			transition: all 0.3s ease;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		.settings-header .close-btn:hover {
+			background: rgba(239, 68, 68, 0.2);
+			transform: scale(1.1);
+		}
+
+		.setting-group {
+			margin-bottom: 2rem;
+			padding: 1.5rem;
+			background: rgba(255, 255, 255, 0.3);
+			border-radius: 12px;
+			border: 1px solid rgba(255, 255, 255, 0.5);
+		}
+
+		.setting-label {
+			display: flex;
+			align-items: center;
+			gap: 0.8rem;
+			font-weight: 600;
+			color: #1e293b;
+			font-size: 1.1rem;
+			cursor: pointer;
+			margin-bottom: 0.5rem;
+		}
+
+		.setting-label input[type="checkbox"] {
+			appearance: none;
+			width: 20px;
+			height: 20px;
+			border: 2px solid #3b82f6;
+			border-radius: 4px;
+			background: white;
+			cursor: pointer;
+			position: relative;
+			transition: all 0.2s ease;
+		}
+
+		.setting-label input[type="checkbox"]:checked {
+			background: #3b82f6;
+			border-color: #3b82f6;
+		}
+
+		.setting-label input[type="checkbox"]:checked::after {
+			content: '✓';
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			transform: translate(-50%, -50%);
+			color: white;
+			font-size: 14px;
+			font-weight: bold;
+		}
+
+		.setting-description {
+			margin: 0.5rem 0 0 0;
+			color: #64748b;
+			font-size: 0.9rem;
+			line-height: 1.4;
+		}
+
+		.week-navigation {
+			display: flex;
+			align-items: center;
+			gap: 1rem;
+			margin: 1rem 0;
+			flex-wrap: wrap;
+		}
+
+		.btn-week {
+			background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+			color: white;
+			border: none;
+			padding: 0.6rem 1rem;
+			border-radius: 8px;
+			cursor: pointer;
+			font-weight: 600;
+			font-size: 0.9rem;
+			transition: all 0.3s ease;
+			box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+		}
+
+		.btn-week:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 4px 8px rgba(59, 130, 246, 0.4);
+		}
+
+		.btn-week:active {
+			transform: translateY(0);
+		}
+
+		.btn-today {
+			background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+			box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
+		}
+
+		.btn-today:hover {
+			box-shadow: 0 4px 8px rgba(16, 185, 129, 0.4);
+		}
+
+		/* === ESTILOS PARA CONFIGURACIÓN DE HORARIOS === */
+		.time-config-group {
+			margin: 1rem 0;
+			padding: 1rem;
+			background: rgba(59, 130, 246, 0.05);
+			border-radius: 8px;
+			border: 1px solid rgba(59, 130, 246, 0.2);
+		}
+
+		.time-config-group h4 {
+			margin: 0 0 0.8rem 0;
+			color: #1e293b;
+			font-size: 1rem;
+			font-weight: 600;
+		}
+
+		.time-inputs {
+			display: flex;
+			gap: 1rem;
+			flex-wrap: wrap;
+		}
+
+		.time-input-group {
+			flex: 1;
+			min-width: 120px;
+		}
+
+		.time-input-group label {
+			display: block;
+			margin-bottom: 0.3rem;
+			color: #374151;
+			font-weight: 500;
+			font-size: 0.9rem;
+		}
+
+		.time-input-group select {
+			width: 100%;
+			padding: 0.5rem;
+			border: 2px solid #d1d5db;
+			border-radius: 6px;
+			background: white;
+			color: #374151;
+			font-size: 0.9rem;
+			font-weight: 500;
+			cursor: pointer;
+			transition: all 0.2s ease;
+		}
+
+		.time-input-group select:focus {
+			outline: none;
+			border-color: #3b82f6;
+			box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+		}
+
+		.time-input-group select:hover {
+			border-color: #9ca3af;
+		}
+
+		.time-actions {
+			margin-top: 1.5rem;
+			padding-top: 1rem;
+			border-top: 1px solid rgba(59, 130, 246, 0.2);
+		}
+
+		.btn-apply-schedule {
+			width: 100%;
+			padding: 0.8rem 1.5rem;
+			background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+			color: white;
+			border: none;
+			border-radius: 8px;
+			font-weight: 600;
+			font-size: 1rem;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+			margin-bottom: 0.8rem;
+		}
+
+		.btn-apply-schedule:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+			background: linear-gradient(135deg, #059669 0%, #047857 100%);
+		}
+
+		.btn-apply-schedule:active {
+			transform: translateY(0);
+		}
+
+		.schedule-preview {
+			background: rgba(59, 130, 246, 0.1);
+			border: 1px solid rgba(59, 130, 246, 0.3);
+			border-radius: 6px;
+			padding: 0.8rem;
+			font-size: 0.9rem;
+			color: #1e293b;
+			line-height: 1.4;
+		}
+
+		.schedule-preview span {
+			font-weight: 500;
+		}
+
+		@media (max-width: 480px) {
+			.time-inputs {
+				flex-direction: column;
+			}
+
+			.time-input-group {
+				min-width: auto;
+			}
+
+			.btn-apply-schedule {
+				font-size: 0.9rem;
+				padding: 0.7rem 1.2rem;
+			}
+		}
+
+		#currentWeekDisplay {
+			font-weight: 600;
+			color: #1e293b;
+			background: rgba(255, 255, 255, 0.5);
+			padding: 0.6rem 1rem;
+			border-radius: 8px;
+			border: 1px solid rgba(59, 130, 246, 0.3);
+			min-width: 120px;
+			text-align: center;
+		}
+
+		@media (max-width: 768px) {
+			.settings-content {
+				padding: 1.5rem;
+				margin: 1rem;
+			}
+
+			.week-navigation {
+				flex-direction: column;
+				align-items: stretch;
+			}
+
+			.btn-week {
+				width: 20%;
+				margin-bottom: 0.5rem;
+			}
+
+			#currentWeekDisplay {
+				width: 100%;
+				margin: 0.5rem 0;
+			}
+		}
+
+		.stats {
+			padding: var(--spacing-xl) var(--spacing-2xl);
+			background: rgba(255, 255, 255, 0.1);
+			display: flex;
+			justify-content: space-around;
+			flex-wrap: wrap;
+			gap: var(--spacing-xl);
+			border-radius: var(--border-radius-2xl);
+			margin: var(--spacing-xl);
+			box-shadow: var(--shadow-lg);
+			backdrop-filter: blur(12px);
+		}
+
+		.stat-item {
+			text-align: center;
+			padding: var(--spacing-xl);
+			background: rgba(255, 255, 255, 0.1);
+			border-radius: var(--border-radius-xl);
+			box-shadow: var(--shadow-md);
+			min-width: 160px;
+			transition: all 0.3s ease;
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			backdrop-filter: blur(8px);
+		}
+
+		.stat-item:hover {
+			transform: translateY(-6px);
+			box-shadow: var(--shadow-xl);
+		}
+
+		.stat-number {
+			font-size: var(--font-size-3xl);
+			font-weight: 800;
+			color: var(--accent-color);
+			margin-bottom: var(--spacing-xs);
+			text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+		}
+
+		.stat-label {
+			font-size: var(--font-size-sm);
+			color: var(--text-muted);
+			margin-top: var(--spacing-xs);
+			font-weight: 600;
+		}
+
+		@media (max-width: 768px) {
+			.container {
+				flex-direction: column;
+			}
+
+			.sidebar {
+				border-radius: 0;
+				padding: var(--spacing-md);
+				min-width: auto;
+				max-width: none;
+			}
+
+			.controls {
+				flex-direction: column;
+				align-items: stretch;
+			}
+
+			.input-group {
+				justify-content: center;
+			}
+
+			input[type="text"] {
+				width: 100%;
+				max-width: 100%;
+			}
+
+			.stats {
+				flex-direction: column;
+				margin: var(--spacing-md);
+			}
+
+			.days-grid {
+				grid-template-columns: repeat(2, 1fr);
+				gap: var(--spacing-xs);
+			}
+
+			.day-slot {
+				min-height: 80px;
+				padding: var(--spacing-xs);
+			}
+
+			.calendar-table {
+				min-width: 400px;
+			}
+
+			.calendar-table th,
+			.calendar-table td {
+				padding: var(--spacing-xs);
+				font-size: var(--font-size-xs);
+			}
+
+			.day-cell {
+				width: 80px;
+				height: 50px;
+			}
+
+			.hour-column {
+				width: 80px;
+			}
+		}
+
+		.hours-summary {
+			padding: var(--spacing-2xl);
+			background: linear-gradient(135deg,
+					rgba(255, 255, 255, 0.15) 0%,
+					rgba(255, 255, 255, 0.05) 100%);
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			border-top: 4px solid var(--accent-color);
+			margin-top: 0;
+			border-radius: var(--border-radius-2xl) var(--border-radius-2xl) 0 0;
+			backdrop-filter: blur(20px) saturate(1.8);
+			box-shadow:
+				0 8px 32px rgba(0, 0, 0, 0.12),
+				0 2px 8px rgba(0, 0, 0, 0.08),
+				inset 0 1px 0 rgba(255, 255, 255, 0.15);
+			position: relative;
+			overflow: hidden;
+		}
+
+		.hours-summary::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			background: linear-gradient(135deg,
+					rgba(59, 130, 246, 0.03) 0%,
+					rgba(147, 51, 234, 0.03) 100%);
+			pointer-events: none;
+		}
+
+		.hours-summary h3 {
+			margin: 0 0 var(--spacing-xl) 0;
+			color: var(--text-white);
+			text-align: center;
+			font-size: clamp(1.5rem, 4vw, 2.5rem);
+			font-weight: 800;
+			text-shadow:
+				0 2px 4px rgba(0, 0, 0, 0.3),
+				0 1px 2px rgba(0, 0, 0, 0.2);
+			letter-spacing: 1.2px;
+			position: relative;
+			z-index: 1;
+			background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+			background-clip: text;
+		}
+
+		.balance-info {
+			background: var(--bg-primary);
+			border-radius: 16px;
+			padding: 1.5rem 2rem;
+			margin-bottom: 1.5rem;
+			box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+			border-left: 4px solid var(--primary-color);
+			transition: all 0.3s ease;
+		}
+
+		.balance-info:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+		}
+
+		.balance-info.perfect {
+			border-left-color: #28a745;
+			background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+		}
+
+		.balance-info.good {
+			border-left-color: #28a745;
+			background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+		}
+
+		.balance-info.moderate {
+			border-left-color: #ffc107;
+			background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+		}
+
+		.balance-info.poor {
+			border-left-color: #dc3545;
+			background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+		}
+
+		.employee-hours-list {
+			display: flex;
+			flex-direction: column;
+			gap: 2rem;
+			margin-top: 2rem;
+			position: relative;
+			z-index: 1;
+		}
+
+		/* === ESTILOS PARA ESTADÍSTICAS MEJORADAS === */
+		.summary-stats {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+			gap: 1.5rem;
+			margin-bottom: 2rem;
+			padding: 1.5rem;
+			background: linear-gradient(135deg,
+					rgba(59, 130, 246, 0.1) 0%,
+					rgba(37, 99, 235, 0.05) 100%);
+			border-radius: 16px;
+			border: 1px solid rgba(59, 130, 246, 0.2);
+		}
+
+		.summary-stat {
+			text-align: center;
+			padding: 1rem;
+			background: rgba(255, 255, 255, 0.7);
+			border-radius: 12px;
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+			transition: all 0.3s ease;
+		}
+
+		.summary-stat:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+		}
+
+		.summary-stat-number {
+			font-size: 2rem;
+			font-weight: 800;
+			color: #3b82f6;
+			margin-bottom: 0.5rem;
+			text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+		}
+
+		.summary-stat-label {
+			font-size: 0.9rem;
+			color: #64748b;
+			font-weight: 600;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+		}
+
+		/* === ESTILOS PARA INFORMACIÓN DE EQUILIBRIO === */
+		.balance-info {
+			padding: 1.5rem;
+			border-radius: 12px;
+			margin-bottom: 1.5rem;
+			font-weight: 600;
+			text-align: center;
+			background: linear-gradient(135deg,
+					rgba(34, 197, 94, 0.1) 0%,
+					rgba(21, 128, 61, 0.05) 100%);
+			border: 1px solid rgba(34, 197, 94, 0.2);
+			transition: all 0.3s ease;
+		}
+
+		.balance-info:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 8px 25px rgba(34, 197, 94, 0.15);
+		}
+
+		.balance-info.perfect {
+			background: linear-gradient(135deg,
+					rgba(34, 197, 94, 0.15) 0%,
+					rgba(21, 128, 61, 0.08) 100%);
+			border-color: rgba(34, 197, 94, 0.3);
+			color: #15803d;
+		}
+
+		.balance-info.good {
+			background: linear-gradient(135deg,
+					rgba(59, 130, 246, 0.15) 0%,
+					rgba(37, 99, 235, 0.08) 100%);
+			border-color: rgba(59, 130, 246, 0.3);
+			color: #2563eb;
+		}
+
+		.balance-info.moderate {
+			background: linear-gradient(135deg,
+					rgba(245, 158, 11, 0.15) 0%,
+					rgba(217, 119, 6, 0.08) 100%);
+			border-color: rgba(245, 158, 11, 0.3);
+			color: #d97706;
+		}
+
+		.balance-info.poor {
+			background: linear-gradient(135deg,
+					rgba(239, 68, 68, 0.15) 0%,
+					rgba(220, 38, 38, 0.08) 100%);
+			border-color: rgba(239, 68, 68, 0.3);
+			color: #dc2626;
+		}
+
+		/* === ESTILOS PARA INFORMACIÓN DIARIA === */
+		.daily-distribution-info {
+			background: linear-gradient(135deg,
+					rgba(168, 85, 247, 0.1) 0%,
+					rgba(124, 58, 237, 0.05) 100%);
+			border: 1px solid rgba(168, 85, 247, 0.2);
+			border-radius: 12px;
+			padding: 1.5rem;
+			margin-bottom: 2rem;
+		}
+
+		.daily-distribution-info h4 {
+			color: #7c3aed;
+			margin-bottom: 1rem;
+			font-size: 1.1rem;
+			font-weight: 700;
+		}
+
+		.daily-stats-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+			gap: 1rem;
+			margin-top: 1rem;
+		}
+
+		.daily-stat-item {
+			background: rgba(255, 255, 255, 0.6);
+			padding: 0.8rem;
+			border-radius: 8px;
+			text-align: center;
+			transition: all 0.3s ease;
+		}
+
+		.daily-stat-item:hover {
+			background: rgba(255, 255, 255, 0.8);
+			transform: translateY(-2px);
+		}
+
+		.daily-stat-day {
+			font-weight: 600;
+			color: #7c3aed;
+			font-size: 0.9rem;
+			margin-bottom: 0.3rem;
+		}
+
+		.daily-stat-count {
+			font-size: 1.2rem;
+			font-weight: 700;
+			color: #1f2937;
+		}
+
+		/* === GRID DE EMPLEADOS MEJORADO === */
+		.employees-cards-container {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+			gap: 1.5rem;
+		}
+
+		.employee-hours-item {
+			background: linear-gradient(135deg,
+					rgba(255, 255, 255, 0.95) 0%,
+					rgba(248, 250, 252, 0.95) 100%);
+			border-radius: 16px;
+			padding: 1.8rem;
+			box-shadow:
+				0 8px 20px rgba(0, 0, 0, 0.08),
+				0 3px 8px rgba(0, 0, 0, 0.05),
+				0 1px 3px rgba(0, 0, 0, 0.1);
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			border: 1px solid rgba(255, 255, 255, 0.3);
+			transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+			position: relative;
+			overflow: hidden;
+			backdrop-filter: blur(10px);
+		}
+
+		.employee-hours-item::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			height: 4px;
+			background: var(--employee-color, #3b82f6);
+			border-radius: 16px 16px 0 0;
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+		}
+
+		.employee-hours-item::after {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: -100%;
+			width: 100%;
+			height: 100%;
+			background: linear-gradient(90deg,
+					transparent 0%,
+					rgba(255, 255, 255, 0.4) 50%,
+					transparent 100%);
+			transition: left 0.6s ease;
+		}
+
+		.employee-hours-item:hover {
+			transform: translateY(-4px) scale(1.02);
+			box-shadow:
+				0 15px 35px rgba(0, 0, 0, 0.12),
+				0 6px 15px rgba(0, 0, 0, 0.08),
+				0 2px 6px rgba(0, 0, 0, 0.1);
+			border-color: rgba(255, 255, 255, 0.5);
+		}
+
+		.employee-hours-item:hover::after {
+			left: 100%;
+		}
+
+		/* === ESTILOS PARA EMPLEADOS CON MÁXIMAS/MÍNIMAS HORAS === */
+		.employee-hours-item.max-hours {
+			background: linear-gradient(135deg,
+					rgba(34, 197, 94, 0.1) 0%,
+					rgba(21, 128, 61, 0.05) 100%);
+			border-color: rgba(34, 197, 94, 0.3);
+		}
+
+		.employee-hours-item.max-hours::before {
+			background: linear-gradient(90deg, #22c55e 0%, #16a34a 100%);
+			box-shadow: 0 2px 8px rgba(34, 197, 94, 0.3);
+		}
+
+		.employee-hours-item.min-hours {
+			background: linear-gradient(135deg,
+					rgba(239, 68, 68, 0.1) 0%,
+					rgba(220, 38, 38, 0.05) 100%);
+			border-color: rgba(239, 68, 68, 0.3);
+		}
+
+		.employee-hours-item.min-hours::before {
+			background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+			box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+		}
+
+		/* === INFORMACIÓN DEL EMPLEADO === */
+		.employee-info {
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+			gap: 0.5rem;
+		}
+
+		.employee-hours-name {
+			font-size: 1.2rem;
+			font-weight: 700;
+			color: #1f2937;
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+		}
+
+		.employee-subtitle {
+			font-size: 0.9rem;
+			font-weight: 500;
+			color: #64748b;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+		}
+
+		.employee-hours-item.max-hours .employee-subtitle {
+			color: #16a34a;
+			font-weight: 600;
+		}
+
+		.employee-hours-item.min-hours .employee-subtitle {
+			color: #dc2626;
+			font-weight: 600;
+		}
+
+		/* === DISPLAY DE HORAS === */
+		.hours-display {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			background: rgba(255, 255, 255, 0.7);
+			border-radius: 12px;
+			padding: 1rem;
+			min-width: 80px;
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+			transition: all 0.3s ease;
+		}
+
+		.employee-hours-item:hover .hours-display {
+			background: rgba(255, 255, 255, 0.9);
+			transform: scale(1.05);
+		}
+
+		.employee-hours-count {
+			font-size: 2.2rem;
+			font-weight: 800;
+			color: #1f2937;
+			text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+			margin-bottom: 0.2rem;
+		}
+
+		.employee-hours-count.above-average {
+			color: #16a34a;
+		}
+
+		.employee-hours-count.below-average {
+			color: #dc2626;
+		}
+
+		.hours-label {
+			font-size: 0.8rem;
+			font-weight: 600;
+			color: #64748b;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+		}
+
+		/* === RESPONSIVO === */
+		@media (max-width: 768px) {
+			.summary-stats {
+				grid-template-columns: repeat(2, 1fr);
+				gap: 1rem;
+				padding: 1rem;
+			}
+
+			.employees-cards-container {
+				grid-template-columns: 1fr;
+				gap: 1rem;
+			}
+
+			.employee-hours-item {
+				padding: 1.5rem;
+			}
+
+			.employee-hours-count {
+				font-size: 1.8rem;
+			}
+		}
+
+		@media (max-width: 480px) {
+			.summary-stats {
+				grid-template-columns: 1fr;
+			}
+
+			.daily-stats-grid {
+				grid-template-columns: repeat(2, 1fr);
+			}
+		}
+
+		/* === MODO OSCURO === */
+		@media (prefers-color-scheme: dark) {
+			:root {
+				--bg-primary: #1a1a1a;
+				--bg-secondary: #2d2d2d;
+				--text-primary: #ffffff;
+				--text-secondary: #b3b3b3;
+				--border-color: #404040;
+			}
+		}
+
+		.employee-hours-item::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			height: 4px;
+			background: var(--employee-color, var(--primary-color));
+			border-radius: 16px 16px 0 0;
+		}
+
+		.employee-hours-item.max-hours {
+			border: 2px solid rgba(239, 68, 68, 0.3);
+			background: linear-gradient(135deg,
+					rgba(254, 242, 242, 0.95) 0%,
+					rgba(252, 226, 226, 0.95) 100%);
+			box-shadow:
+				0 10px 25px rgba(239, 68, 68, 0.15),
+				0 4px 12px rgba(239, 68, 68, 0.1),
+				inset 0 1px 0 rgba(255, 255, 255, 0.4);
+		}
+
+		.employee-hours-item.max-hours::before {
+			background: linear-gradient(90deg,
+					#ef4444 0%,
+					#f87171 100%);
+			height: 6px;
+			box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+		}
+
+		.employee-hours-item.min-hours {
+			border: 2px solid rgba(34, 197, 94, 0.3);
+			background: linear-gradient(135deg,
+					rgba(240, 253, 244, 0.95) 0%,
+					rgba(220, 252, 231, 0.95) 100%);
+			box-shadow:
+				0 10px 25px rgba(34, 197, 94, 0.15),
+				0 4px 12px rgba(34, 197, 94, 0.1),
+				inset 0 1px 0 rgba(255, 255, 255, 0.4);
+		}
+
+		.employee-hours-item.min-hours::before {
+			background: linear-gradient(90deg,
+					#22c55e 0%,
+					#4ade80 100%);
+			height: 6px;
+			box-shadow: 0 2px 8px rgba(34, 197, 94, 0.3);
+		}
+
+		.employee-info {
+			display: flex;
+			flex-direction: column;
+			gap: 0.6rem;
+			flex: 1;
+		}
+
+		.employee-hours-name {
+			font-weight: 700;
+			color: #1e293b;
+			font-size: 1.1rem;
+			margin: 0;
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+			letter-spacing: 0.3px;
+		}
+
+		.employee-subtitle {
+			font-size: 0.85rem;
+			color: #64748b;
+			font-weight: 500;
+			display: flex;
+			align-items: center;
+			gap: 0.4rem;
+		}
+
+		.employee-subtitle::before {
+			content: '👤';
+			font-size: 0.9rem;
+		}
+
+		.hours-display {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 0.6rem;
+			position: relative;
+		}
+
+		.employee-hours-count {
+			background: linear-gradient(135deg,
+					#3b82f6 0%,
+					#1d4ed8 100%);
+			color: white;
+			padding: 12px 18px;
+			border-radius: 25px;
+			font-size: 1.3rem;
+			font-weight: 800;
+			min-width: 60px;
+			text-align: center;
+			box-shadow:
+				0 6px 16px rgba(59, 130, 246, 0.4),
+				0 2px 8px rgba(59, 130, 246, 0.2);
+			position: relative;
+			transition: all 0.3s ease;
+			border: 2px solid rgba(255, 255, 255, 0.2);
+		}
+
+		.employee-hours-count::before {
+			content: '';
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			transform: translate(-50%, -50%);
+			width: calc(100% + 4px);
+			height: calc(100% + 4px);
+			background: linear-gradient(135deg,
+					rgba(255, 255, 255, 0.2) 0%,
+					transparent 50%);
+			border-radius: 25px;
+			z-index: -1;
+		}
+
+		.employee-hours-count.above-average {
+			background: linear-gradient(135deg,
+					#ef4444 0%,
+					#dc2626 100%);
+			box-shadow:
+				0 6px 16px rgba(239, 68, 68, 0.4),
+				0 2px 8px rgba(239, 68, 68, 0.2);
+		}
+
+		.employee-hours-count.below-average {
+			background: linear-gradient(135deg,
+					#22c55e 0%,
+					#16a34a 100%);
+			box-shadow:
+				0 6px 16px rgba(34, 197, 94, 0.4),
+				0 2px 8px rgba(34, 197, 94, 0.2);
+		}
+
+		.hours-label {
+			font-size: 0.7rem;
+			color: #64748b;
+			font-weight: 600;
+			text-transform: uppercase;
+			letter-spacing: 0.8px;
+			position: relative;
+		}
+
+		.hours-label::after {
+			content: '';
+			position: absolute;
+			bottom: -2px;
+			left: 50%;
+			transform: translateX(-50%);
+			width: 20px;
+			height: 2px;
+			background: var(--primary-color);
+			border-radius: 1px;
+		}
+
+		.summary-stats {
+			display: flex;
+			justify-content: center;
+			gap: 2rem;
+			margin-bottom: 2rem;
+			flex-wrap: wrap;
+		}
+
+		.summary-stat {
+			text-align: center;
+			padding: 1.5rem 2rem;
+			background: linear-gradient(135deg,
+					rgba(255, 255, 255, 0.95) 0%,
+					rgba(248, 250, 252, 0.95) 100%);
+			border-radius: 20px;
+			box-shadow:
+				0 8px 20px rgba(0, 0, 0, 0.08),
+				0 3px 8px rgba(0, 0, 0, 0.05);
+			min-width: 140px;
+			border: 1px solid rgba(255, 255, 255, 0.3);
+			backdrop-filter: blur(10px);
+			transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+			position: relative;
+			overflow: hidden;
+		}
+
+		.summary-stat::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			height: 4px;
+			background: linear-gradient(90deg,
+					var(--primary-color) 0%,
+					var(--accent-color) 100%);
+			border-radius: 20px 20px 0 0;
+		}
+
+		.summary-stat:hover {
+			transform: translateY(-4px) scale(1.05);
+			box-shadow:
+				0 15px 30px rgba(0, 0, 0, 0.12),
+				0 6px 15px rgba(0, 0, 0, 0.08);
+		}
+
+		.summary-stat-number {
+			font-size: 2rem;
+			font-weight: 800;
+			background: linear-gradient(135deg,
+					#3b82f6 0%,
+					#1d4ed8 100%);
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+			background-clip: text;
+			margin-bottom: 0.5rem;
+			text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+		}
+
+		.summary-stat-label {
+			font-size: 0.75rem;
+			color: #64748b;
+			font-weight: 600;
+			text-transform: uppercase;
+			letter-spacing: 0.8px;
+			line-height: 1.4;
+		}
+
+		@media (max-width: 768px) {
+			.employee-hours-list {
+				grid-template-columns: 1fr;
+				gap: 1.2rem;
+				margin-top: 1.5rem;
+			}
+
+			.employee-hours-item {
+				padding: 1.5rem 1.2rem;
+				border-radius: 16px;
+			}
+
+			.employee-hours-name {
+				font-size: 1rem;
+			}
+
+			.employee-hours-count {
+				font-size: 1.1rem;
+				padding: 10px 14px;
+				min-width: 50px;
+			}
+
+			.summary-stats {
+				flex-direction: column;
+				align-items: center;
+				gap: 1rem;
+			}
+
+			.summary-stat {
+				min-width: 200px;
+				padding: 1.2rem 1.5rem;
+			}
+
+			.summary-stat-number {
+				font-size: 1.6rem;
+			}
+
+			.hours-summary {
+				padding: 1.5rem 1rem;
+				border-radius: 16px 16px 0 0;
+			}
+
+			.hours-summary h3 {
+				font-size: 1.5rem;
+				letter-spacing: 0.8px;
+			}
+		}
+
+		@media (max-width: 480px) {
+			.employee-hours-item {
+				flex-direction: column;
+				align-items: stretch;
+				gap: 1rem;
+				text-align: center;
+			}
+
+			.hours-display {
+				align-self: center;
+			}
+
+			.employee-hours-list {
+				grid-template-columns: 1fr;
+				gap: 1rem;
+			}
+
+			.summary-stats {
+				gap: 0.8rem;
+			}
+
+			.summary-stat {
+				min-width: 160px;
+				padding: 1rem;
+			}
+
+			.hours-summary {
+				padding: 1.2rem 0.8rem;
+			}
+		}
+
+		/* === EFECTOS ESPECIALES PARA HORAS TRABAJADAS === */
+		.hours-summary-icon {
+			display: inline-block;
+			animation: pulse 2s infinite;
+			filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+		}
+
+		@keyframes pulse {
+
+			0%,
+			100% {
+				transform: scale(1);
+			}
+
+			50% {
+				transform: scale(1.05);
+			}
+		}
+
+		.employee-hours-item:hover .employee-hours-count {
+			animation: bounce 0.6s ease;
+		}
+
+		@keyframes bounce {
+
+			0%,
+			20%,
+			50%,
+			80%,
+			100% {
+				transform: translateY(0);
+			}
+
+			40% {
+				transform: translateY(-4px);
+			}
+
+			60% {
+				transform: translateY(-2px);
+			}
+		}
+
+		.balance-info {
+			background: linear-gradient(135deg,
+					rgba(255, 255, 255, 0.95) 0%,
+					rgba(248, 250, 252, 0.95) 100%);
+			border-radius: 20px;
+			padding: 2rem;
+			margin-bottom: 2rem;
+			box-shadow:
+				0 10px 25px rgba(0, 0, 0, 0.08),
+				0 4px 12px rgba(0, 0, 0, 0.05);
+			border-left: 5px solid var(--primary-color);
+			transition: all 0.3s ease;
+			backdrop-filter: blur(10px);
+			border: 1px solid rgba(255, 255, 255, 0.3);
+		}
+
+		.balance-info:hover {
+			transform: translateY(-3px);
+			box-shadow:
+				0 15px 35px rgba(0, 0, 0, 0.12),
+				0 6px 18px rgba(0, 0, 0, 0.08);
+		}
+
+		.balance-info.perfect {
+			border-left-color: #22c55e;
+			background: linear-gradient(135deg,
+					rgba(240, 253, 244, 0.95) 0%,
+					rgba(220, 252, 231, 0.95) 100%);
+		}
+
+		.balance-info.good {
+			border-left-color: #22c55e;
+			background: linear-gradient(135deg,
+					rgba(240, 253, 244, 0.95) 0%,
+					rgba(220, 252, 231, 0.95) 100%);
+		}
+
+		.balance-info.moderate {
+			border-left-color: #f59e0b;
+			background: linear-gradient(135deg,
+					rgba(255, 251, 235, 0.95) 0%,
+					rgba(254, 243, 199, 0.95) 100%);
+		}
+
+		.balance-info.poor {
+			border-left-color: #ef4444;
+			background: linear-gradient(135deg,
+					rgba(254, 242, 242, 0.95) 0%,
+					rgba(252, 226, 226, 0.95) 100%);
+		}
+
+		/* === INDICADORES DE ESTADO === */
+		.employee-hours-item[data-status="high"]::after {
+			content: '🔥';
+			position: absolute;
+			top: 10px;
+			right: 10px;
+			font-size: 1.2rem;
+			animation: wiggle 2s infinite;
+		}
+
+		.employee-hours-item[data-status="low"]::after {
+			content: '⭐';
+			position: absolute;
+			top: 10px;
+			right: 10px;
+			font-size: 1.2rem;
+			animation: twinkle 2s infinite;
+		}
+
+		@keyframes wiggle {
+
+			0%,
+			7% {
+				transform: rotateZ(0);
+			}
+
+			15% {
+				transform: rotateZ(-15deg);
+			}
+
+			20% {
+				transform: rotateZ(10deg);
+			}
+
+			25% {
+				transform: rotateZ(-10deg);
+			}
+
+			30% {
+				transform: rotateZ(6deg);
+			}
+
+			35% {
+				transform: rotateZ(-4deg);
+			}
+
+			40%,
+			100% {
+				transform: rotateZ(0);
+			}
+		}
+
+		@keyframes twinkle {
+
+			0%,
+			100% {
+				opacity: 1;
+				transform: scale(1);
+			}
+
+			50% {
+				opacity: 0.7;
+				transform: scale(1.1);
+			}
+		}
+
+		/* === ESTILOS PARA SLIDERS DE DÍAS === */
+		.day-sliders {
+			padding: 20px;
+			background: #f8f9fa;
+			border-top: 1px solid #e9ecef;
+		}
+
+		.day-sliders h3 {
+			text-align: center;
+			margin-bottom: 20px;
+			color: #495057;
+			font-size: 1.2em;
+		}
+
+		.sliders-container {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 20px;
+			max-width: 1000px;
+			margin: 0 auto;
+		}
+
+		.day-slider {
+			background: white;
+			padding: 15px;
+			border-radius: 8px;
+			box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+			border: 2px solid #e9ecef;
+			transition: border-color 0.3s ease;
+		}
+
+		.day-slider:hover {
+			border-color: #667eea;
+		}
+
+		.day-slider h4 {
+			text-align: center;
+			margin-bottom: 10px;
+			color: #495057;
+			font-size: 1em;
+			text-transform: capitalize;
+		}
+
+		.slider-employees {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 5px;
+			margin-bottom: 10px;
+			min-height: 30px;
+			padding: 8px;
+			background: #f8f9fa;
+			border-radius: 4px;
+			border: 1px dashed #ced4da;
+		}
+
+		.slider-employee-tag {
+			background: #007bff;
+			color: white;
+			padding: 3px 8px;
+			border-radius: 12px;
+			font-size: 11px;
+			cursor: pointer;
+			transition: background-color 0.3s ease;
+		}
+
+		.slider-employee-tag:hover {
+			background: #0056b3;
+		}
+
+		.slider-employee-tag.removing {
+			background: #dc3545;
+			animation: pulse 0.3s ease-in-out;
+		}
+
+		.day-controls {
+			display: flex;
+			gap: 5px;
+			justify-content: center;
+		}
+
+		.btn-day {
+			padding: 6px 12px;
+			border: none;
+			border-radius: 4px;
+			cursor: pointer;
+			font-size: 12px;
+			transition: all 0.3s ease;
+		}
+
+		.btn-add-employee {
+			background: #28a745;
+			color: white;
+		}
+
+		.btn-add-employee:hover {
+			background: #218838;
+		}
+
+		.btn-random-day {
+			background: #ffc107;
+			color: #212529;
+		}
+
+		.btn-random-day:hover {
+			background: #e0a800;
+		}
+
+		.btn-clear-day {
+			background: #dc3545;
+			color: white;
+		}
+
+		.btn-clear-day:hover {
+			background: #c82333;
+		}
+
+		.available-employees {
+			max-height: 100px;
+			overflow-y: auto;
+			margin-top: 8px;
+			border: 1px solid #e9ecef;
+			border-radius: 4px;
+			background: white;
+		}
+
+		.available-employee {
+			padding: 5px 10px;
+			cursor: pointer;
+			transition: background-color 0.2s ease;
+			font-size: 12px;
+		}
+
+		.available-employee:hover {
+			background: #e9ecef;
+		}
+
+		.available-employee.selected {
+			background: #007bff;
+			color: white;
+		}
+
+		@keyframes pulse {
+
+			0%,
+			100% {
+				transform: scale(1);
+			}
+
+		}
+
+		/* Header mejorado con diseño premium */
+		.header {
+			background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+			color: white;
+			padding: var(--spacing-2xl) var(--spacing-xl) var(--spacing-xl) var(--spacing-xl);
+			border-radius: 0 0 var(--border-radius-2xl) var(--border-radius-2xl);
+			box-shadow: var(--shadow-2xl);
+			margin-bottom: var(--spacing-xl);
+			position: relative;
+			overflow: hidden;
+		}
+
+		.header::before {
+			content: '';
+			position: absolute;
+			top: -50%;
+			right: -50%;
+			width: 200%;
+			height: 200%;
+			background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, transparent 70%);
+			animation: rotate 30s linear infinite;
+		}
+
+		.header-content {
+			display: flex;
+			justify-content: space-between;
+			align-items: flex-start;
+			flex-wrap: wrap;
+			gap: var(--spacing-xl);
+			position: relative;
+			z-index: 1;
+		}
+
+		.header-left h1 {
+			font-size: var(--font-size-4xl);
+			font-weight: 900;
+			margin-bottom: var(--spacing-sm);
+			text-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+			letter-spacing: 1px;
+		}
+
+		.header-left p {
+			font-size: var(--font-size-lg);
+			opacity: 0.95;
+			margin-bottom: var(--spacing-md);
+			line-height: 1.6;
+			font-weight: 500;
+		}
+
+		.header-stats {
+			display: flex;
+			gap: var(--spacing-xl);
+			flex-wrap: wrap;
+			margin-top: var(--spacing-md);
+		}
+
+		.header-stat {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			padding: var(--spacing-md) var(--spacing-lg);
+			background: rgba(255, 255, 255, 0.18);
+			border-radius: var(--border-radius-xl);
+			backdrop-filter: blur(12px);
+			border: 1.5px solid rgba(255, 255, 255, 0.25);
+			min-width: 120px;
+			box-shadow: var(--shadow-md);
+			transition: all 0.3s ease;
+		}
+
+		.header-stat:hover {
+			transform: translateY(-2px);
+			box-shadow: var(--shadow-lg);
+		}
+
+		.header-stat strong {
+			font-size: var(--font-size-2xl);
+			font-weight: 900;
+			margin-bottom: var(--spacing-xs);
+			letter-spacing: 1px;
+		}
+
+		.header-right {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-end;
+			gap: var(--spacing-md);
+		}
+
+		.header-actions {
+			display: flex;
+			gap: var(--spacing-md);
+			flex-wrap: wrap;
+			margin-bottom: var(--spacing-sm);
+		}
+
+		.btn-header {
+			padding: var(--spacing-md) var(--spacing-lg);
+			border: none;
+			border-radius: var(--border-radius-lg);
+			font-size: var(--font-size-base);
+			font-weight: 700;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			background: linear-gradient(135deg, var(--accent-color), var(--primary-color));
+			color: white;
+			border: 1.5px solid rgba(255, 255, 255, 0.25);
+			box-shadow: var(--shadow-md);
+			letter-spacing: 0.5px;
+			position: relative;
+			overflow: hidden;
+		}
+
+		.btn-header::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: -100%;
+			width: 100%;
+			height: 100%;
+			background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+			transition: left 0.5s;
+		}
+
+		.btn-header:hover {
+			background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+			transform: translateY(-2px) scale(1.02);
+			box-shadow: var(--shadow-lg);
+		}
+
+		.btn-header:hover::before {
+			left: 100%;
+		}
+
+		.date-info {
+			font-size: var(--font-size-base);
+			opacity: 0.95;
+			text-align: right;
+			font-weight: 600;
+			letter-spacing: 0.5px;
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+		}
+
+		.date-info strong {
+			font-weight: 700;
+		}
+
+		/* === FORMULARIO DE EMPLEADOS MEJORADO === */
+		.employee-form {
+			background: var(--bg-secondary);
+			padding: 1.5rem;
+			border-radius: 16px;
+			margin-bottom: 1.5rem;
+			border: 1px solid var(--border-color);
+		}
+
+		.input-container {
+			position: relative;
+			flex: 1;
+		}
+
+		.input-icon {
+			position: absolute;
+			left: 1rem;
+			top: 50%;
+			transform: translateY(-50%);
+			font-size: 1.2rem;
+			color: var(--text-secondary);
+			pointer-events: none;
+		}
+
+		.input-container input {
+			padding-left: 3rem !important;
+		}
+
+		.btn-add-employee {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			min-width: 120px;
+			justify-content: center;
+		}
+
+		.btn-icon {
+			font-size: 1.1rem;
+		}
+
+		.btn-text {
+			font-weight: 600;
+		}
+
+		.quick-actions {
+			display: flex;
+			gap: 0.75rem;
+			margin-top: 1rem;
+			flex-wrap: wrap;
+		}
+
+		.btn-quick {
+			padding: 0.5rem 1rem;
+			border: none;
+			border-radius: 8px;
+			font-size: 0.85rem;
+			font-weight: 500;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			background: var(--bg-primary);
+			color: var(--text-primary);
+			border: 1px solid var(--border-color);
+		}
+
+		.btn-quick:hover {
+			background: var(--primary-color);
+			color: white;
+			transform: translateY(-1px);
+		}
+
+		.label-icon {
+			margin-right: 0.5rem;
+			font-size: 1rem;
+		}
+
+		.config-icon {
+			margin-right: 0.5rem;
+			font-size: 1rem;
+			color: var(--primary-color);
+		}
+
+		/* === PANEL DE EMPLEADOS MEJORADO === */
+		.panel-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 1rem;
+			padding-bottom: 1rem;
+			border-bottom: 2px solid var(--border-color);
+		}
+
+		.panel-controls {
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+		}
+
+		.btn-panel {
+			padding: 0.5rem;
+			border: none;
+			border-radius: 8px;
+			background: var(--bg-secondary);
+			color: var(--text-primary);
+			cursor: pointer;
+			transition: all 0.3s ease;
+			border: 1px solid var(--border-color);
+			width: 32px;
+			height: 32px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		.btn-panel:hover {
+			background: var(--primary-color);
+			color: white;
+		}
+
+		.employee-counter {
+			font-size: 0.9rem;
+			font-weight: 600;
+			color: var(--text-secondary);
+			padding: 0.5rem 0.75rem;
+			background: var(--bg-secondary);
+			border-radius: 8px;
+			border: 1px solid var(--border-color);
+		}
+
+		.empty-state {
+			text-align: center;
+			padding: 3rem 2rem;
+			color: var(--text-secondary);
+		}
+
+		.empty-icon {
+			font-size: 3rem;
+			margin-bottom: 1rem;
+			opacity: 0.5;
+		}
+
+		.empty-text {
+			font-size: 1.1rem;
+			font-weight: 600;
+			margin-bottom: 0.5rem;
+		}
+
+		.empty-hint {
+			font-size: 0.9rem;
+			opacity: 0.7;
+			line-height: 1.4;
+		}
+
+		.pool-actions {
+			display: flex;
+			gap: 0.75rem;
+			margin-top: 1rem;
+			padding-top: 1rem;
+			border-top: 1px solid var(--border-color);
+			flex-wrap: wrap;
+		}
+
+		.btn-pool {
+			padding: 0.5rem 1rem;
+			border: none;
+			border-radius: 8px;
+			font-size: 0.85rem;
+			font-weight: 500;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			background: var(--bg-secondary);
+			color: var(--text-primary);
+			border: 1px solid var(--border-color);
+			flex: 1;
+			min-width: 100px;
+		}
+
+		.btn-pool:hover {
+			background: var(--accent-color);
+			color: white;
+			transform: translateY(-1px);
+		}
+
+		/* Mejoras para drag & drop */
+		.employees-pool.drag-over {
+			border-color: var(--accent-color) !important;
+			background: rgba(var(--accent-rgb), 0.1) !important;
+			transform: scale(1.02);
+		}
+
+		.employee-card.dragging {
+			opacity: 0.7;
+			transform: rotate(5deg) scale(1.1);
+			z-index: 1000;
+			box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+		}
+
+		.employee-card.selected {
+			border: 2px solid var(--accent-color);
+			box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.2);
+		}
+
+		/* Responsive para header */
+		@media (max-width: 768px) {
+			.header-content {
+				flex-direction: column;
+				align-items: stretch;
+			}
+
+			.header-left h1 {
+				font-size: 1.8rem;
+			}
+
+			.header-stats {
+				justify-content: center;
+			}
+
+			.header-right {
+				align-items: stretch;
+			}
+
+			.header-actions {
+				justify-content: center;
+			}
+
+			.quick-actions {
+				justify-content: center;
+			}
+
+			.pool-actions {
+				flex-direction: column;
+			}
+
+			.btn-pool {
+				min-width: auto;
+			}
+		}
+
+		@media (max-width: 768px) {
+			.sliders-container {
+				grid-template-columns: 1fr;
+			}
+
+			.day-slider {
+				padding: 12px;
+			}
+		}
+
+		/* ==================== ANIMACIONES ADICIONALES ==================== */
+		@keyframes slideInRight {
+			from {
+				transform: translateX(100%);
+				opacity: 0;
+			}
+
+			to {
+				transform: translateX(0);
+				opacity: 1;
+			}
+		}
+
+		@keyframes slideOutRight {
+			from {
+				transform: translateX(0);
+				opacity: 1;
+			}
+
+			to {
+				transform: translateX(100%);
+				opacity: 0;
+			}
+		}
+
+		@keyframes expandIn {
+			from {
+				transform: scale(0.8);
+				opacity: 0;
+			}
+
+			to {
+				transform: scale(1);
+				opacity: 1;
+			}
+		}
+
+		/* ==================== ESTADOS HOVER MEJORADOS ==================== */
+		.header-btn:hover,
+		.action-btn:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 6px 20px rgba(var(--primary-rgb), 0.4);
+		}
+
+		.employee-card:hover {
+			transform: translateY(-3px);
+			box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+		}
+
+		.quick-action:hover {
+			background: linear-gradient(135deg, var(--primary), var(--secondary));
+			transform: scale(1.05);
+		}
+
+		/* ==================== RESPONSIVE IMPROVEMENTS ==================== */
+		@media (max-width: 768px) {
+			.header-stats {
+				grid-template-columns: 1fr;
+				gap: 0.5rem;
+			}
+
+			.header-actions {
+				flex-direction: column;
+				gap: 0.5rem;
+			}
+
+			.header-btn {
+				font-size: 0.8rem;
+				padding: 0.5rem 1rem;
+			}
+
+			.quick-actions {
+				grid-template-columns: repeat(2, 1fr);
+			}
+
+			.panel-title {
+				font-size: 1.1rem;
+			}
+		}
+
+		@media (max-width: 480px) {
+			.calendar-app {
+				margin: 0.5rem;
+			}
+
+			.header {
+				padding: 1rem;
+			}
+
+			.panel {
+				margin: 0.5rem;
+			}
+
+			.quick-actions {
+				grid-template-columns: 1fr;
+			}
+
+			.calendar-table th,
+			.calendar-table td {
+				padding: 0.5rem;
+				font-size: 0.8rem;
+			}
+		}
+
+		/* ==================== ACCESIBILIDAD MEJORADA ==================== */
+		.header-btn:focus,
+		.action-btn:focus,
+		.quick-action:focus {
+			outline: 3px solid var(--primary);
+			outline-offset: 2px;
+		}
+
+		.employee-card:focus {
+			outline: 2px solid var(--primary);
+			outline-offset: 1px;
+		}
+
+		/* Indicadores de estado mejorados */
+		.calendar-table td.filled::after {
+			content: '✓';
+			position: absolute;
+			top: 2px;
+			right: 2px;
+			color: #22c55e;
+			font-weight: bold;
+			font-size: 0.8rem;
+		}
+
+		.calendar-table td.overfilled::after {
+			content: '⚠️';
+			color: #f59e0b;
+		}
+
+		/* ==================== MEJORAS PARA DRAG & DROP ==================== */
+		.drag-over {
+			background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.1), rgba(var(--secondary-rgb), 0.1)) !important;
+			border: 2px dashed var(--primary) !important;
+			transform: scale(1.02);
+		}
+
+		.dragging {
+			opacity: 0.7;
+			transform: rotate(5deg) scale(0.95);
+			z-index: 1000;
+		}
+
+		/* ==================== ESTADOS DE SELECCIÓN ==================== */
+		.employee-card.selected {
+			background: linear-gradient(135deg, var(--primary), var(--secondary));
+			color: white;
+			transform: scale(1.05);
+			box-shadow: 0 8px 25px rgba(var(--primary-rgb), 0.4);
+		}
+
+		.employee-card.selected::before {
+			content: '✓';
+			position: absolute;
+			top: -5px;
+			right: -5px;
+			background: #22c55e;
+			color: white;
+			border-radius: 50%;
+			width: 20px;
+			height: 20px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 0.8rem;
+			font-weight: bold;
+		}
+
+		/* ==================== DARK MODE SUPPORT ==================== */
+		@media (prefers-color-scheme: dark) {
+			:root {
+				--background: #0f172a;
+				--surface: #1e293b;
+				--text: #f1f5f9;
+				--text-secondary: #cbd5e1;
+				--border: #334155;
+			}
+
+			.calendar-table {
+				border-color: var(--border);
+			}
+
+			.calendar-table th,
+			.calendar-table td {
+				border-color: var(--border);
+				background: var(--surface);
+			}
+
+			.panel {
+				background: var(--surface);
+				border-color: var(--border);
+			}
+		}
+	</style>
+</head>
+
+<body>
+	<!--
+	=====================================
+	MODALES Y OVERLAYS
+	=====================================
+	Elementos flotantes que aparecen sobre la interfaz principal
+	-->
+
+	<!-- Instrucción visual para intercambio de empleados -->
+	<div id="swapInstruction" class="swap-instruction">
+		🔄 Selecciona otra hora para hacer el intercambio
+		<button type="button" class="close-btn" onclick="cancelSwap()">×</button>
+	</div>
+
+	<!-- Modal para seleccionar empleado de reemplazo -->
+	<div id="employeeSelector" class="employee-selector-modal">
+		<div class="employee-selector-content">
+			<div class="employee-selector-header">
+				<h3>🔄 Cambiar empleado</h3>
+				<button type="button" class="close-btn" onclick="closeEmployeeSelector()">×</button>
+			</div>
+			<div class="employee-selector-body">
+				<p id="employeeSelectorInfo">Selecciona un empleado para reemplazar a <strong
+						id="currentEmployeeName"></strong></p>
+				<div id="availableEmployeesList" class="available-employees-grid">
+					<!-- Lista de empleados disponibles - se llena dinámicamente con JavaScript -->
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!--
+	=====================================
+	MODAL DE CONFIGURACIÓN
+	=====================================
+	Panel de configuración para ajustes de la aplicación
+	-->
+	<div id="settingsModal" class="settings-modal">
+		<div class="settings-content">
+			<div class="settings-header">
+				<h3>⚙️ Configuración</h3>
+				<button type="button" class="close-btn" onclick="closeSettings()">×</button>
+			</div>
+			<div class="settings-body">
+				<!-- Configuración para mostrar fechas en el calendario -->
+				<div class="setting-group">
+					<label class="setting-label">
+						<input type="checkbox" id="showDatesToggle" onchange="toggleDateDisplay()">
+						<span class="checkmark"></span>
+						Mostrar fechas en los días
+					</label>
+					<p class="setting-description">Muestra el día del mes correspondiente a cada día de la semana</p>
+				</div>
+
+				<div class="setting-group">
+					<label class="setting-label">⏰ Configuración de Horarios</label>
+					<p class="setting-description">Ajusta las horas de inicio y final para los turnos de mañana y tarde
+					</p>
+
+					<div class="time-config-group">
+						<h4>🌅 Turno Mañana</h4>
+						<div class="time-inputs">
+							<div class="time-input-group">
+								<label for="morningStart">Hora inicio:</label>
+								<select id="morningStart" onchange="showApplyButton()">
+									<option value="6">06:00</option>
+									<option value="7">07:00</option>
+									<option value="8">08:00</option>
+									<option value="9">09:00</option>
+									<option value="10" selected>10:00</option>
+									<option value="11">11:00</option>
+									<option value="12">12:00</option>
+								</select>
+							</div>
+							<div class="time-input-group">
+								<label for="morningEnd">Hora final:</label>
+								<select id="morningEnd" onchange="showApplyButton()">
+									<option value="10">10:00</option>
+									<option value="11">11:00</option>
+									<option value="12">12:00</option>
+									<option value="13">13:00</option>
+									<option value="14" selected>14:00</option>
+									<option value="15">15:00</option>
+									<option value="16">16:00</option>
+								</select>
+							</div>
+						</div>
+					</div>
+
+					<div class="time-config-group">
+						<h4>🌇 Turno Tarde</h4>
+						<div class="time-inputs">
+							<div class="time-input-group">
+								<label for="afternoonStart">Hora inicio:</label>
+								<select id="afternoonStart" onchange="showApplyButton()">
+									<option value="12">12:00</option>
+									<option value="13">13:00</option>
+									<option value="14">14:00</option>
+									<option value="15">15:00</option>
+									<option value="16" selected>16:00</option>
+									<option value="17">17:00</option>
+									<option value="18">18:00</option>
+								</select>
+							</div>
+							<div class="time-input-group">
+								<label for="afternoonEnd">Hora final:</label>
+								<select id="afternoonEnd" onchange="showApplyButton()">
+									<option value="16">16:00</option>
+									<option value="17">17:00</option>
+									<option value="18" selected>18:00</option>
+									<option value="19">19:00</option>
+									<option value="20">20:00</option>
+									<option value="21">21:00</option>
+									<option value="22">22:00</option>
+								</select>
+							</div>
+						</div>
+					</div>
+
+					<div class="time-actions">
+						<button type="button" id="applyScheduleBtn" class="btn-apply-schedule"
+							onclick="applyScheduleChanges()" style="display: none;">
+							🔄 Aplicar Cambios de Horario
+						</button>
+						<div id="schedulePreview" class="schedule-preview" style="display: none;">
+							<span id="previewText"></span>
+						</div>
+					</div>
+				</div>
+
+				<div class="setting-group" style="background-color: #8d8e8f;">
+					<label class="setting-label">Navegación de semanas</label>
+					<div class="week-navigation" style="align-items: center; justify-content: center;">
+						<span id="currentWeekDisplay" style="width: 100%;">Semana actual</span>
+						<button type="button" class="btn-week" style="width: 40%;" onclick="changeWeek(-1)">⬅️ Semana
+							anterior</button>
+						<button type="button" class="btn-week" style="width: 40%;" onclick="changeWeek(1)">Semana
+							siguiente ➡️</button>
+					</div>
+					<button type="button" class="btn-week btn-today" onclick="goToCurrentWeek()">📅 Ir a semana
+						actual</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!--
+	=====================================
+	CONTENEDOR PRINCIPAL DE LA APLICACIÓN
+	=====================================
+	Layout principal que contiene header, contenido y todas las funcionalidades
+	-->
+	<div class="container">
+		<!--
+		=====================================
+		HEADER - CABECERA PRINCIPAL
+		=====================================
+		Barra superior con título, descripción y acciones principales
+		-->
+		<div class="header">
+			<div class="header-content">
+				<!-- Sección izquierda: Título y descripción -->
+				<div class="header-left">
+					<h1>📅 Calendario Semanal de Empleados</h1>
+					<!-- Descripción dinámica que cambia según la configuración de horarios -->
+					<p id="description-text">Gestiona y distribuye empleados por franjas horarias: Mañana y Tarde</p>
+				</div>
+				<!-- Sección derecha: Botones de acción -->
+				<div class="header-right">
+					<div class="header-actions">
+						<!-- Botón para mostrar estadísticas y resumen -->
+						<button type="button" class="btn-header btn-info" onclick="showCalendarInfo()">
+							📊 Resumen
+						</button>
+						<!-- Botón para exportar datos del calendario -->
+						<button type="button" class="btn-header btn-export" onclick="exportCalendar()">
+							💾 Exportar Calendario
+						</button>
+						<!-- Botón para abrir configuración -->
+						<button type="button" class="btn-header btn-settings" onclick="toggleSettings()">
+							⚙️ Configuración
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!--
+		=====================================
+		CONTENIDO PRINCIPAL
+		=====================================
+		Layout horizontal: Sidebar (izquierda) + Calendario (derecha)
+		-->
+		<div class="main-content">
+			<!--
+			=====================================
+			SIDEBAR - PANEL DE CONTROL IZQUIERDO
+			=====================================
+			Gestión de empleados, controles y estadísticas
+			-->
+			<div class="sidebar">
+				<!--
+				=====================================
+				CONTROLES DE GESTIÓN DE EMPLEADOS
+				=====================================
+				Formularios y botones para gestionar empleados
+				-->
+				<div class="controls">
+					<h3>👥 Gestión de Empleados</h3>
+
+					<!-- Formulario para agregar nuevos empleados -->
+					<div class="employee-form">
+						<div class="input-group full-width">
+							<div class="input-container">
+								<!-- Campo de entrada para nombre del empleado -->
+								<input type="text" class="full-width" id="employeeInput"
+									placeholder="Nombre del empleado" onkeypress="handleKeyPress(event)"
+									autocomplete="off" style="width:100%; min-width: 100px; max-width: 300px;">
+								<!-- Icono decorativo del input -->
+								<div class="input-icon">👤</div>
+							</div>
+							<!-- Botón para agregar empleado -->
+							<button type="button" class="btn-primary btn-add-employee" onclick="addEmployee()">
+								<span class="btn-icon">➕</span>
+								<span class="btn-text">Añadir</span>
+							</button>
+						</div>
+					</div>
+
+					<div class="input-group">
+						<label for="maxEmployeesInput">
+							<span class="label-icon">⚖️</span>
+							Máx. personas/hora:
+						</label>
+						<input type="number" id="maxEmployeesInput" min="1" max="10" value="1"
+							onchange="updateConfigInfo()">
+					</div>
+					<div class="config-info">
+						<div class="config-icon">ℹ️</div>
+						<em id="configInfo">Configuración: máximo 1 persona por hora</em>
+					</div>
+				</div>
+
+				<!-- Panel de empleados disponibles -->
+				<div class="employees-panel">
+					<h3>� Empleados Disponibles</h3>
+					<div class="employees-pool" id="employeesPool">
+						<em class="empty-state">Agrega empleados para comenzar</em>
+					</div>
+				</div>
+
+				<!-- Controles de acción -->
+				<div class="action-buttons">
+					<button type="button" class="btn-success" onclick="distributeRandomly()">🎲 Distribución
+						Equilibrada</button>
+					<button type="button" class="btn-ultra-balanced" onclick="distributeUltraBalanced()">⚖️ Ultra
+						Equilibrada</button>
+					<button type="button" class="btn-warning" onclick="clearCalendar()">🧹 Limpiar Calendario</button>
+					<button type="button" class="btn-danger" onclick="clearEmployees()">🗑️ Eliminar Empleados</button>
+				</div>
+			</div>
+
+			<!-- ÁREA DEL CALENDARIO -->
+			<div class="calendar-section">
+				<div class="calendar-content">
+					<!-- PANEL DE EMPLEADOS DISPONIBLES -->
+					<div class="employees-panel">
+						<h3>👥 Empleados Disponibles</h3>
+						<div class="employees-pool" id="employeesPoolMain">
+							<em class="empty-state">Agrega empleados para comenzar</em>
+						</div>
+					</div>
+
+					<!-- ASIGNACIÓN POR DÍAS - FILA HORIZONTAL -->
+					<div class="days-section">
+						<h3>📅 Asignación por Días</h3>
+						<div class="days-grid" id="daysGrid">
+							<!-- Los días se generarán dinámicamente -->
+						</div>
+					</div>
+
+					<!-- LEYENDA Y CALENDARIO -->
+					<div class="schedule-legend">
+						<h4>🕐 Franjas Horarias</h4>
+						<div class="legend-items">
+							<div class="legend-item morning">
+								<span class="legend-color morning-indicator"></span>
+								<span class="legend-text" id="morning-legend">Turno Mañana</span>
+							</div>
+							<div class="legend-item afternoon">
+								<span class="legend-color afternoon-indicator"></span>
+								<span class="legend-text" id="afternoon-legend">Turno Tarde</span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Navegación de semanas (aparece cuando showDates está activado) -->
+					<div id="weekNavigation" class="week-navigation-header" style="display: none;">
+						<button type="button" class="btn-week-nav" onclick="changeWeek(-1)">⬅️</button>
+						<span id="weekDisplayHeader">Semana actual</span>
+						<button type="button" class="btn-week-nav" onclick="changeWeek(1)">➡️</button>
+					</div>
+
+					<div class="calendar">
+						<table class="calendar-table">
+							<thead>
+								<tr>
+									<th class="hour-column">Horario</th>
+									<th id="day-lunes">Lunes</th>
+									<th id="day-martes">Martes</th>
+									<th id="day-miercoles">Miércoles</th>
+									<th id="day-jueves">Jueves</th>
+									<th id="day-viernes">Viernes</th>
+								</tr>
+							</thead>
+							<tbody id="calendarBody">
+								<!-- Las filas se generarán dinámicamente -->
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<div class="stats">
+					<div class="stat-item">
+						<div class="stat-number" id="totalEmployees">0</div>
+						<div class="stat-label">Empleados</div>
+					</div>
+					<div class="stat-item">
+						<div class="stat-number" id="totalAssignments">0</div>
+						<div class="stat-label">Asignaciones</div>
+					</div>
+					<div class="stat-item">
+						<div class="stat-number" id="coveragePercentage">0%</div>
+						<div class="stat-label">Cobertura</div>
+					</div>
+				</div>
+
+				<div class="hours-summary">
+					<h3><span class="hours-summary-icon">📊</span> Horas trabajadas por empleado</h3>
+					<div id="employeeHoursList" class="employee-hours-list">
+						<em>No hay empleados asignados</em>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		/*
+		=====================================
+		VARIABLES GLOBALES Y CONFIGURACIÓN
+		=====================================
+		Estado principal de la aplicación y configuración inicial
+		*/
+
+		// === GESTIÓN DE EMPLEADOS ===
+		let employees = []; // Array que almacena la lista de todos los empleados
+		let employeeColors = {}; // Objeto que mapea cada empleado con su color único
+
+		// === CONFIGURACIÓN DEL CALENDARIO ===
+		const days = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes']; // Días laborables de la semana
+
+		// === VARIABLES PARA NAVEGACIÓN DE FECHAS ===
+		let showDates = false; // Configuración para mostrar/ocultar fechas en el calendario
+		let currentWeekOffset = 0; // Desplazamiento de semanas desde la semana actual (0 = actual, 1 = siguiente, -1 = anterior)
+
+		// === ESTADO DE EMPLEADOS POR DÍA ===
+		// Objeto que almacena los empleados asignados a cada día (para distribución automática)
+		let dayEmployees = {
+			'lunes': [],
+			'martes': [],
+			'miercoles': [],
+			'jueves': [],
+			'viernes': []
+		};
+
+		/*
+		=====================================
+		CONFIGURACIÓN DE HORARIOS
+		=====================================
+		Sistema flexible para definir los turnos de trabajo
+		Permite modificar fácilmente los horarios sin tocar el resto del código
+		*/
+		const HORARIOS_CONFIG = {
+			mañana: {
+				inicio: 10,  // Hora de inicio del turno mañana (formato 24h: 10 = 10:00)
+				final: 14    // Hora de final del turno mañana (formato 24h: 14 = 14:00)
+			},
+			tarde: {
+				inicio: 16,  // Hora de inicio del turno tarde (formato 24h: 16 = 16:00)
+				final: 18    // Hora de final del turno tarde (formato 24h: 18 = 18:00)
+			}
+		};
+
+		/*
+		=====================================
+		GENERACIÓN DINÁMICA DE HORARIOS
+		=====================================
+		Funciones para crear arrays de horas basados en la configuración
+		*/
+
+		/**
+		 * Genera el array de horas de trabajo basado en la configuración actual
+		 * @returns {number[]} Array con todas las horas de trabajo (mañana + tarde)
+		 */
+		function generateHoursFromConfig() {
+			const hoursArray = [];
+
+			// Generar horas del turno de mañana
+			for (let hora = HORARIOS_CONFIG.mañana.inicio; hora < HORARIOS_CONFIG.mañana.final; hora++) {
+				hoursArray.push(`${hora.toString().padStart(2, '0')}:00`);
+			}
+
+			// Generar horas de tarde
+			for (let hora = HORARIOS_CONFIG.tarde.inicio; hora < HORARIOS_CONFIG.tarde.final; hora++) {
+				hoursArray.push(`${hora.toString().padStart(2, '0')}:00`);
+			}
+
+			return hoursArray;
+		}
+
+		/**
+		 * Genera el rango horario legible para mostrar en la UI
+		 * @param {string} startHour - Hora de inicio en formato "HH:00"
+		 * @returns {string} Rango horario en formato "HH:00 - HH:00"
+		 */
+		function generateHourRange(startHour) {
+			const start = startHour;
+			const startNum = parseInt(startHour.split(':')[0]); // Extraer número de hora
+			const endNum = startNum + 1; // Siguiente hora
+			const end = `${endNum.toString().padStart(2, '0')}:00`; // Formatear hora final
+			return `${start} - ${end}`; // Retornar rango completo
+		}
+
+		/*
+		=====================================
+		CONFIGURACIÓN ACTIVA DE HORARIOS
+		=====================================
+		*/
+		let hours = generateHoursFromConfig(); // Genera array dinámico de horas de trabajo
+		let hourRanges = hours.map(hour => generateHourRange(hour)); // Array de rangos horarios para mostrar en UI
+
+		/*
+		=====================================
+		SISTEMA DE COLORES PARA EMPLEADOS
+		=====================================
+		Paleta de colores predefinida y sistema de asignación automática
+		*/
+
+		// Paleta de 20 colores suaves y distinguibles para identificar empleados
+		const availableColors = [
+			'#FF6B6B', // Rojo coral suave
+			'#4ECDC4', // Turquesa
+			'#45B7D1', // Azul cielo
+			'#96CEB4', // Verde menta
+			'#FFEAA7', // Amarillo suave
+			'#DDA0DD', // Ciruela suave
+			'#98D8C8', // Verde agua
+			'#F7DC6F', // Amarillo dorado
+			'#BB8FCE', // Lavanda
+			'#85C1E9', // Azul claro
+			'#F8C471', // Naranja suave
+			'#82E0AA', // Verde lima
+			'#F1948A', // Rosa salmón
+			'#85CDFD', // Azul bebé
+			'#D7BDE2', // Malva
+			'#A3E4D7', // Verde menta claro
+			'#FAD7A0', // Beige dorado
+			'#D5A6BD', // Rosa vintage
+			'#AED6F1', // Azul pastel
+			'#A9DFBF'  // Verde pastel
+		];
+
+		/**
+		 * Asigna un color único a un empleado o devuelve el ya asignado
+		 * @param {string} employeeName - Nombre del empleado
+		 * @returns {string} Código de color hexadecimal
+		 */
+		function getEmployeeColor(employeeName) {
+			// Si el empleado ya tiene color asignado, devolverlo
+			if (!employeeColors[employeeName]) {
+				const usedColors = Object.values(employeeColors); // Colores ya utilizados
+				let availableColorsList = availableColors.filter(color => !usedColors.includes(color)); // Colores disponibles
+
+				// Si se agotaron los colores únicos, reutilizar la paleta completa
+				if (availableColorsList.length === 0) {
+					availableColorsList = availableColors;
+				}
+
+				// Seleccionar color aleatorio de los disponibles
+				const randomIndex = Math.floor(Math.random() * availableColorsList.length);
+				employeeColors[employeeName] = availableColorsList[randomIndex];
+			}
+			return employeeColors[employeeName]; // Retornar color asignado
+		}
+
+		/**
+		 * Genera un color aleatorio de la paleta predefinida
+		 * @returns {string} Código de color hexadecimal aleatorio
+		 */
+		function generateRandomColor() {
+			const randomIndex = Math.floor(Math.random() * availableColors.length);
+			return availableColors[randomIndex];
+		}
+
+		/**
+		 * Determina el color de texto óptimo (blanco o negro) según el color de fondo
+		 * Utiliza algoritmo de luminancia para decidir contraste adecuado
+		 * @param {string} backgroundColor - Color de fondo en formato hexadecimal
+		 * @returns {string} Color de texto óptimo ('#ffffff' o '#000000')
+		 */
+		function getOptimalTextColor(backgroundColor) {
+			// Convertir color hexadecimal a valores RGB
+			const hex = backgroundColor.replace('#', '');
+			const r = parseInt(hex.substr(0, 2), 16); // Componente rojo
+			const g = parseInt(hex.substr(2, 2), 16); // Componente verde
+			const b = parseInt(hex.substr(4, 2), 16); // Componente azul
+
+			// Calcular luminancia usando fórmula estándar de percepción visual
+			const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+			// Retornar blanco para fondos oscuros, gris oscuro para fondos claros
+			return luminance > 0.6 ? '#2c3e50' : '#ffffff';
+		}
+
+		/**
+		 * Aplica automáticamente el color de texto óptimo a un elemento según su color de fondo
+		 * También ajusta la sombra del texto para mejorar la legibilidad
+		 * @param {HTMLElement} element - Elemento al que aplicar el color
+		 * @param {string} backgroundColor - Color de fondo en formato hexadecimal
+		 */
+		function applyOptimalTextColor(element, backgroundColor) {
+			const textColor = getOptimalTextColor(backgroundColor);
+			element.style.color = textColor;
+
+			// Ajustar sombra del texto según el color para mejorar contraste
+			if (textColor === '#ffffff') {
+				element.style.textShadow = '0 1px 3px rgba(0, 0, 0, 0.7)'; // Sombra oscura para texto blanco
+			} else {
+				element.style.textShadow = '0 1px 2px rgba(255, 255, 255, 0.8)'; // Sombra clara para texto oscuro
+			}
+		}
+
+		/**
+		 * Determina si una hora pertenece al turno de mañana o tarde
+		 * @param {string} hour - Hora en formato "HH:00"
+		 * @returns {string} 'morning' para turno mañana, 'afternoon' para turno tarde
+		 */
+		function getShiftType(hour) {
+			const hourNum = parseInt(hour.split(':')[0]); // Extraer número de hora
+
+			// Verificar si está en rango de mañana
+			if (hourNum >= HORARIOS_CONFIG.mañana.inicio && hourNum < HORARIOS_CONFIG.mañana.final) {
+				return 'morning';
+			}
+			// Verificar si está en rango de tarde
+			else if (hourNum >= HORARIOS_CONFIG.tarde.inicio && hourNum < HORARIOS_CONFIG.tarde.final) {
+				return 'afternoon';
+			}
+			return null; // Hora fuera de los turnos configurados
+		}
+
+		/*
+		=====================================
+		INICIALIZACIÓN DEL CALENDARIO
+		=====================================
+		Función principal que construye la tabla del calendario
+		*/
+
+		/**
+		 * Inicializa y construye la estructura completa del calendario
+		 * Crea la tabla con horas y días, aplicando estilos según turnos
+		 */
+		function initCalendar() {
+			const calendarBody = document.getElementById('calendarBody');
+			calendarBody.innerHTML = ''; // Limpiar contenido previo
+
+			// Crear una fila por cada hora configurada
+			hours.forEach((hour, index) => {
+				const row = document.createElement('tr');
+
+				// Determinar a qué turno pertenece la hora actual
+				const shiftType = getShiftType(hour);
+				const isMorningShift = shiftType === 'morning';
+				const isAfternoonShift = shiftType === 'afternoon';
+
+				// === CREAR COLUMNA DE HORA ===
+				const hourCell = document.createElement('td');
+				hourCell.className = 'hour-column';
+
+				// Aplicar estilos específicos según el turno
+				if (isMorningShift) {
+					hourCell.classList.add('morning-shift');
+				} else if (isAfternoonShift) {
+					hourCell.classList.add('afternoon-shift');
+				}
+
+				// Mostrar el rango horario completo (ej: "10:00 - 11:00")
+				hourCell.textContent = hourRanges[index];
+				row.appendChild(hourCell);
+
+				// === CREAR CELDAS PARA CADA DÍA DE LA SEMANA ===
+				days.forEach(day => {
+					const dayCell = document.createElement('td');
+					dayCell.className = 'day-cell';
+
+					// Aplicar mismo estilo de turno que la columna de hora
+					if (isMorningShift) {
+						dayCell.classList.add('morning-shift');
+					} else if (isAfternoonShift) {
+						dayCell.classList.add('afternoon-shift');
+					}
+
+					// ID único para identificar cada celda (formato: "lunes-10:00")
+					dayCell.id = `${day}-${hour}`;
+
+					// === BOTÓN DE INTERCAMBIO ===
+					// Crear botón para intercambiar empleados entre diferentes horas/días
+					const swapButton = document.createElement('button');
+					swapButton.type = 'button';
+					swapButton.className = 'swap-button';
+					swapButton.innerHTML = '🔄'; // Emoji de intercambio
+					swapButton.onclick = () => initiateSwap(day, hour); // Función de intercambio
+					swapButton.title = 'Intercambiar empleados con otra hora'; // Tooltip explicativo
+
+					dayCell.appendChild(swapButton); // Agregar botón a la celda
+					row.appendChild(dayCell); // Agregar celda a la fila
+				});
+
+				calendarBody.appendChild(row); // Agregar fila completa al calendario
+			});
+		}
+
+		/*
+		=====================================
+		GESTIÓN DE EMPLEADOS
+		=====================================
+		Funciones para agregar, eliminar y administrar empleados
+		*/
+
+		/**
+		 * Maneja la tecla Enter en el campo de entrada de empleados
+		 * Permite agregar empleados presionando Enter en lugar de hacer clic
+		 * @param {KeyboardEvent} event - Evento de teclado
+		 */
+		function handleKeyPress(event) {
+			if (event.key === 'Enter') {
+				addEmployee(); // Agregar empleado al presionar Enter
+			}
+		}
+
+		/**
+		 * Agrega un nuevo empleado al sistema
+		 * Valida que el nombre no esté vacío y no sea duplicado
+		 */
+		function addEmployee() {
+			const input = document.getElementById('employeeInput');
+			const employeeName = input.value.trim(); // Eliminar espacios en blanco
+
+			// Validar que el nombre no esté vacío
+			if (employeeName === '') {
+				alert('Por favor, introduce un nombre de empleado');
+				return;
+			}
+
+			// Validar que el empleado no esté ya registrado
+			if (employees.includes(employeeName)) {
+				alert('Este empleado ya está registrado');
+				return;
+			}
+
+			// Agregar empleado a la lista y limpiar input
+			employees.push(employeeName);
+			input.value = '';
+			updateEmployeesPool(); // Actualizar la interfaz con el nuevo empleado
+		}
+
+		/*
+		=====================================
+		CONFIGURACIÓN DINÁMICA
+		=====================================
+		Funciones para manejar la configuración del sistema
+		*/
+
+		/**
+		 * Actualiza la información de configuración y valida los límites
+		 * Controla el número máximo de empleados permitidos por hora
+		 */
+		function updateConfigInfo() {
+			const maxEmployeesInput = document.getElementById('maxEmployeesInput');
+			const configInfo = document.getElementById('configInfo');
+			const maxEmployees = parseInt(maxEmployeesInput.value) || 1; // Valor por defecto: 1
+
+			// Validar límites del número de empleados (1-10)
+			if (maxEmployees < 1 || maxEmployees > 10) {
+				maxEmployeesInput.value = 1; // Restablecer a valor válido
+				configInfo.textContent = 'Configuración: máximo 1 persona por hora';
+			} else {
+				// Mostrar configuración actual con pluralización correcta
+				configInfo.textContent = `Configuración: máximo ${maxEmployees} ${maxEmployees === 1 ? 'persona' : 'personas'} por hora`;
+			}
+		}
+
+		/*
+		=====================================
+		SISTEMA DE DRAG & DROP
+		=====================================
+		Funciones para implementar arrastrar y soltar empleados
+		*/
+
+		/**
+		 * Actualiza la lista visual de empleados disponibles en el pool lateral
+		 * Implementa funcionalidad de drag & drop para arrastrar empleados al calendario
+		 */
+		function updateEmployeesPool() {
+			const employeesPool = document.getElementById('employeesPoolMain');
+
+			// Verificar que el elemento existe antes de proceder
+			if (!employeesPool) {
+				console.error('No se encontró el elemento employeesPool');
+				return;
+			}
+
+			employeesPool.innerHTML = ''; // Limpiar contenido anterior
+
+			// Mostrar mensaje si no hay empleados registrados
+			if (employees.length === 0) {
+				employeesPool.innerHTML = '<em class="empty-state">Agrega empleados para comenzar</em>';
+				return;
+			}
+
+			// === CREAR TARJETAS DE EMPLEADOS ===
+			// Mostrar TODOS los empleados (pueden estar asignados a múltiples horarios)
+			employees.forEach(employee => {
+				const card = document.createElement('div');
+				card.className = 'employee-card';
+				card.draggable = true; // Habilitar arrastrar
+				card.setAttribute('data-employee', employee); // Identificador para drag & drop
+
+				// === APLICAR ESTILO VISUAL ===
+				const employeeColor = getEmployeeColor(employee); // Obtener color único del empleado
+				card.style.background = employeeColor;
+				applyOptimalTextColor(card, employeeColor); // Ajustar color de texto automáticamente
+
+				// === CONTENIDO DE LA TARJETA ===
+				card.innerHTML = `
+					<span>${employee}</span>
+					<button class="remove-btn" onclick="removeEmployee('${employee}')">×</button>
+				`;
+
+				// === EVENTOS DE DRAG & DROP ===
+				card.addEventListener('dragstart', handleDragStart); // Iniciar arrastre
+				card.addEventListener('dragend', handleDragEnd); // Finalizar arrastre
+
+				// === EVENTOS PARA SELECCIÓN MÚLTIPLE ===
+				card.addEventListener('click', (e) => {
+					// Si no se mantiene Ctrl/Cmd, deseleccionar otros empleados
+					if (!e.ctrlKey && !e.metaKey) {
+						document.querySelectorAll('.employee-card.selected').forEach(c => {
+							if (c !== card) c.classList.remove('selected');
+						});
+					}
+					// Alternar selección del empleado actual
+					card.classList.toggle('selected');
+					updateEmployeeCounters(); // Actualizar contadores de empleados seleccionados
+				});
+
+				employeesPool.appendChild(card); // Agregar tarjeta al pool
+			});
+
+			// === CONFIGURAR DROP ZONE EN EL POOL ===
+			// Permite devolver empleados del calendario al pool
+			employeesPool.addEventListener('dragover', (e) => e.preventDefault()); // Permitir drop
+			employeesPool.addEventListener('drop', (e) => {
+				e.preventDefault();
+
+				// Obtener datos del empleado que se está arrastrando
+				const employeeName = e.dataTransfer.getData('text/plain');
+				const sourceDay = e.dataTransfer.getData('source-day');
+				const sourceHour = e.dataTransfer.getData('source-hour');
+
+				// Si viene del calendario, removerlo de su posición actual
+				if (sourceDay && sourceHour) {
+					removeEmployeeFromDay(employeeName, sourceDay);
+
+					// Actualizar todas las interfaces
+					updateCalendar();
+					updateEmployeesPool();
+					updateStats();
+					updateHeaderStats();
+
+					// Mostrar notificación de confirmación
+					showNotification(`👤 ${employeeName} devuelto al pool`);
+				}
+			});
+		}
+
+		/**
+		 * Inicializa la grilla de días para la distribución por días
+		 * Crea zonas de drop para cada día de la semana con controles
+		 */
+		function initDaysGrid() {
+			const daysGrid = document.getElementById('daysGrid');
+			daysGrid.innerHTML = ''; // Limpiar contenido previo
+
+			// Crear slot para cada día de la semana
+			days.forEach(day => {
+				const daySlot = document.createElement('div');
+				daySlot.className = 'day-slot';
+				daySlot.setAttribute('data-day', day); // Identificador del día
+
+				// === ESTRUCTURA HTML DEL SLOT ===
+				daySlot.innerHTML = `
+					<h4>${day.charAt(0).toUpperCase() + day.slice(1)}</h4>
+					<div class="day-employees" id="day-employees-${day}">
+						<em style="color: #6c757d; font-size: 11px;">Arrastra empleados aquí</em>
+					</div>
+					<div class="day-controls">
+						<button class="btn-day btn-random-day" onclick="randomAssignDay('${day}')">🎲</button>
+						<button class="btn-day btn-clear-day" onclick="clearDay('${day}')">🧹</button>
+					</div>
+				`;
+
+				// === EVENTOS DE DRAG & DROP ===
+				daySlot.addEventListener('dragover', handleDragOver);   // Permitir arrastrar sobre el elemento
+				daySlot.addEventListener('drop', handleDrop);           // Manejar cuando se suelta
+				daySlot.addEventListener('dragenter', handleDragEnter); // Visual feedback al entrar
+				daySlot.addEventListener('dragleave', handleDragLeave); // Visual feedback al salir
+
+				daysGrid.appendChild(daySlot); // Agregar slot al contenedor
+			});
+
+			updateAllDaySlots(); // Actualizar contenido de todos los slots
+		}
+
+		/*
+		=====================================
+		MANEJADORES DE EVENTOS DRAG & DROP
+		=====================================
+		Funciones que controlan el comportamiento de arrastrar y soltar
+		*/
+
+		/**
+		 * Maneja el inicio del arrastre de un empleado
+		 * @param {DragEvent} e - Evento de drag start
+		 */
+		function handleDragStart(e) {
+			// Almacenar el nombre del empleado en el dataTransfer
+			e.dataTransfer.setData('text/plain', e.target.getAttribute('data-employee'));
+			e.target.classList.add('dragging'); // Aplicar estilo visual durante el arrastre
+		}
+
+		/**
+		 * Maneja el final del arrastre de un empleado
+		 * @param {DragEvent} e - Evento de drag end
+		 */
+		function handleDragEnd(e) {
+			e.target.classList.remove('dragging'); // Remover estilo de arrastre
+		}
+
+		/**
+		 * Permite que un elemento reciba drops
+		 * @param {DragEvent} e - Evento de drag over
+		 */
+		function handleDragOver(e) {
+			e.preventDefault(); // Necesario para permitir el drop
+		}
+
+		/**
+		 * Maneja la entrada visual cuando se arrastra sobre un slot de día
+		 * @param {DragEvent} e - Evento de drag enter
+		 */
+		function handleDragEnter(e) {
+			// Encontrar el slot de día más cercano
+			if (e.target.classList.contains('day-slot') || e.target.closest('.day-slot')) {
+				const daySlot = e.target.classList.contains('day-slot') ? e.target : e.target.closest('.day-slot');
+				daySlot.classList.add('drag-over'); // Resaltar visualmente la zona de drop
+			}
+		}
+
+		/**
+		 * Maneja la salida visual cuando se deja de arrastrar sobre un slot
+		 * @param {DragEvent} e - Evento de drag leave
+		 */
+		function handleDragLeave(e) {
+			// Encontrar el slot de día más cercano
+			if (e.target.classList.contains('day-slot') || e.target.closest('.day-slot')) {
+				const daySlot = e.target.classList.contains('day-slot') ? e.target : e.target.closest('.day-slot');
+
+				// Solo quitar el resaltado si realmente salimos del elemento (no a un hijo)
+				if (!daySlot.contains(e.relatedTarget)) {
+					daySlot.classList.remove('drag-over');
+				}
+			}
+		}
+
+		/**
+		 * Maneja cuando se suelta un empleado en un slot de día
+		 * @param {DragEvent} e - Evento de drop
+		 */
+		function handleDrop(e) {
+			e.preventDefault();
+			const daySlot = e.target.classList.contains('day-slot') ? e.target : e.target.closest('.day-slot');
+
+			if (daySlot) {
+				daySlot.classList.remove('drag-over'); // Quitar resaltado visual
+				const employee = e.dataTransfer.getData('text/plain'); // Obtener empleado arrastrado
+				const day = daySlot.getAttribute('data-day'); // Obtener día de destino
+
+				// Agregar empleado al día si los datos son válidos
+				if (employee && day) {
+					addEmployeeToDay(employee, day);
+				}
+			}
+		}
+
+		/**
+		 * Agrega un empleado a un día específico si no está ya asignado
+		 * @param {string} employee - Nombre del empleado
+		 * @param {string} day - Día de la semana
+		 */
+		function addEmployeeToDay(employee, day) {
+			// Verificar que el empleado no esté ya asignado a este día
+			if (!dayEmployees[day].includes(employee)) {
+				dayEmployees[day].push(employee); // Agregar al array del día
+				updateDaySlot(day); // Actualizar visualización del día
+				updateStats(); // Actualizar estadísticas
+				updateEmployeeHours(); // Actualizar conteo de horas
+			}
+		}
+
+		/**
+		 * Actualiza la visualización de empleados asignados a un día específico
+		 * @param {string} day - Día de la semana a actualizar
+		 */
+		function updateDaySlot(day) {
+			const dayEmployeesDiv = document.getElementById(`day-employees-${day}`);
+			dayEmployeesDiv.innerHTML = ''; // Limpiar contenido anterior
+
+			// Nota: El texto "Arrastra empleados aquí" se maneja con CSS ::before
+			// Solo agregamos empleados si existen en el día
+
+			// Crear tag visual para cada empleado asignado
+			dayEmployees[day].forEach(employee => {
+				const tag = document.createElement('div');
+				tag.className = 'day-employee-tag';
+
+				// Aplicar color único del empleado
+				const employeeColor = getEmployeeColor(employee);
+				tag.style.background = employeeColor;
+				applyOptimalTextColor(tag, employeeColor);
+
+				// === CREAR ELEMENTOS POR SEPARADO PARA EVITAR PROBLEMAS CON COMILLAS ===
+				const span = document.createElement('span');
+				span.textContent = employee; // Nombre del empleado
+
+				const button = document.createElement('button');
+				button.textContent = '×'; // Botón de eliminar
+				button.onclick = function () {
+					removeEmployeeFromDay(employee, day);
+				};
+
+				tag.appendChild(span);
+				tag.appendChild(button);
+				dayEmployeesDiv.appendChild(tag);
+			});
+		}
+
+		// Función para actualizar todas las zonas de días
+		function updateAllDaySlots() {
+			days.forEach(day => {
+				updateDaySlot(day);
+			});
+		}
+
+		// Función para quitar empleado de un día
+		/**
+		 * Remueve un empleado de un día específico
+		 * @param {string} employee - Nombre del empleado
+		 * @param {string} day - Día de la semana
+		 */
+		function removeEmployeeFromDay(employee, day) {
+			const index = dayEmployees[day].indexOf(employee);
+			if (index !== -1) {
+				dayEmployees[day].splice(index, 1); // Remover del array del día
+				updateDaySlot(day); // Actualizar visualización del día
+				updateStats(); // Actualizar estadísticas
+				updateEmployeeHours(); // Actualizar conteo de horas
+			}
+		}
+
+		/**
+		 * Elimina un empleado completamente del sistema
+		 * Requiere confirmación del usuario y limpia todas las asignaciones
+		 * @param {string} employee - Nombre del empleado a eliminar
+		 */
+		function removeEmployee(employee) {
+			// Solicitar confirmación antes de eliminar
+			if (confirm(`¿Eliminar a ${employee}?`)) {
+				// === ELIMINAR DE LA LISTA PRINCIPAL ===
+				const index = employees.indexOf(employee);
+				if (index !== -1) {
+					employees.splice(index, 1);
+				}
+
+				// === ELIMINAR DE TODOS LOS DÍAS ===
+				days.forEach(day => {
+					const dayIndex = dayEmployees[day].indexOf(employee);
+					if (dayIndex !== -1) {
+						dayEmployees[day].splice(dayIndex, 1); // Remover del día
+					}
+				});
+
+				// === LIMPIAR COLOR ASIGNADO ===
+				delete employeeColors[employee]; // Liberar color para reutilización
+
+				// === ACTUALIZAR TODA LA INTERFAZ ===
+				updateEmployeesPool();
+				updateAllDaySlots();
+				updateStats();
+				updateEmployeeHours();
+			}
+		}
+
+		function updateEmployeesList() {
+			// Esta función ahora es reemplazada por updateEmployeesPool()
+			updateEmployeesPool();
+		}
+
+		// Distribución aleatoria equilibrada mejorada
+		function distributeRandomly() {
+			if (employees.length === 0) {
+				alert('Añade empleados antes de hacer la distribución');
+				return;
+			}
+
+			// Obtener el número máximo de empleados por hora del input
+			const maxEmployeesInput = document.getElementById('maxEmployeesInput');
+			const userMaxEmployees = parseInt(maxEmployeesInput.value) || 1;
+
+			// Validar que el número sea válido
+			if (userMaxEmployees < 1 || userMaxEmployees > 10) {
+				alert('El número máximo de personas por hora debe estar entre 1 y 10');
+				maxEmployeesInput.value = 1;
+				return;
+			}
+
+			clearCalendar();
+
+			// Algoritmo mejorado para distribución equilibrada diaria
+			const hoursPerDay = hours.length; // Total de horas por día
+			const totalDays = days.length; // Total de días laborables
+
+			// Calcular distribución objetivo por día
+			const targetHoursPerEmployeePerDay = Math.floor((hoursPerDay * userMaxEmployees) / employees.length);
+			const remainingHoursPerDay = (hoursPerDay * userMaxEmployees) % employees.length;
+
+			console.log(`🎯 Objetivo: ${targetHoursPerEmployeePerDay} horas base por empleado por día`);
+			console.log(`📊 ${remainingHoursPerDay} empleados trabajarán 1 hora adicional por día`);
+
+			// Contador global de horas por empleado
+			const globalEmployeeHours = {};
+			employees.forEach(employee => {
+				globalEmployeeHours[employee] = 0;
+			});
+
+			// Distribuir día por día para garantizar equilibrio diario
+			days.forEach((day, dayIndex) => {
+				console.log(`\n📅 Distribuyendo ${day}...`);
+
+				// Contador de horas por empleado para este día específico
+				const dailyEmployeeHours = {};
+				employees.forEach(employee => {
+					dailyEmployeeHours[employee] = 0;
+				});
+
+				// Crear lista de todas las horas para este día
+				const dayHours = [...hours];
+
+				// Mezclar las horas del día aleatoriamente
+				const shuffledHours = dayHours.sort(() => 0.5 - Math.random());
+
+				// Distribuir hora por hora en este día
+				shuffledHours.forEach(hour => {
+					const cellId = `${day}-${hour}`;
+					const cell = document.getElementById(cellId);
+
+					// Determinar empleados que pueden trabajar esta hora
+					// Priorizar a quienes tienen menos horas en el día actual
+					const availableEmployees = employees.filter(employee => {
+						return dailyEmployeeHours[employee] < targetHoursPerEmployeePerDay +
+							(Object.values(dailyEmployeeHours).filter(h => h > targetHoursPerEmployeePerDay).length < remainingHoursPerDay ? 1 : 0);
+					});
+
+					// Si no hay empleados disponibles según la regla estricta, usar todos
+					const employeesToConsider = availableEmployees.length > 0 ? availableEmployees : employees;
+
+					// Ordenar empleados por:
+					// 1. Menos horas trabajadas en el día actual
+					// 2. Menos horas trabajadas globalmente
+					// 3. Aleatoriamente como desempate
+					const sortedEmployees = employeesToConsider.sort((a, b) => {
+						const dailyHoursA = dailyEmployeeHours[a];
+						const dailyHoursB = dailyEmployeeHours[b];
+						const globalHoursA = globalEmployeeHours[a];
+						const globalHoursB = globalEmployeeHours[b];
+
+						// Prioridad 1: Menos horas en el día actual
+						if (dailyHoursA !== dailyHoursB) {
+							return dailyHoursA - dailyHoursB;
+						}
+
+						// Prioridad 2: Menos horas globales
+						if (globalHoursA !== globalHoursB) {
+							return globalHoursA - globalHoursB;
+						}
+
+						// Prioridad 3: Aleatorio
+						return Math.random() - 0.5;
+					});
+
+					// Seleccionar empleados para esta hora
+					const employeesForThisHour = Math.min(userMaxEmployees, sortedEmployees.length);
+					const selectedEmployees = sortedEmployees.slice(0, employeesForThisHour);
+
+					// Añadir empleados a la celda
+					selectedEmployees.forEach(employee => {
+						addEmployeeToCell(cell, employee);
+
+						// Incrementar contadores
+						dailyEmployeeHours[employee]++;
+						globalEmployeeHours[employee]++;
+					});
+				});
+
+				// Mostrar estadísticas del día
+				const dayMinHours = Math.min(...Object.values(dailyEmployeeHours));
+				const dayMaxHours = Math.max(...Object.values(dailyEmployeeHours));
+				console.log(`📊 ${day}: Mín: ${dayMinHours}h, Máx: ${dayMaxHours}h, Diferencia: ${dayMaxHours - dayMinHours}h`);
+			});
+
+			// Mostrar información final sobre la distribución
+			const globalMinHours = Math.min(...Object.values(globalEmployeeHours));
+			const globalMaxHours = Math.max(...Object.values(globalEmployeeHours));
+			const totalDifference = globalMaxHours - globalMinHours;
+
+			console.log(`\n🎉 Distribución completada:`);
+			console.log(`   📈 Total: Mín: ${globalMinHours}h, Máx: ${globalMaxHours}h`);
+			console.log(`   📊 Diferencia máxima: ${totalDifference}h`);
+			console.log(`   🎯 Promedio diario por empleado: ${(Object.values(globalEmployeeHours).reduce((a, b) => a + b, 0) / employees.length / totalDays).toFixed(1)}h`);
+
+			// Mostrar notificación visual del resultado
+			showDistributionResult(globalMinHours, globalMaxHours, totalDifference);
+
+			updateStats();
+		}
+
+		// Función para mostrar resultado de la distribución
+		function showDistributionResult(minHours, maxHours, difference) {
+			let message, color, icon;
+
+			if (difference === 0) {
+				message = `🎯 ¡Distribución perfecta! Todos trabajan ${minHours} horas`;
+				color = 'linear-gradient(135deg, #28a745 0%, #20c997 100%)';
+				icon = '🎯';
+			} else if (difference === 1) {
+				message = `✅ Distribución excelente. Diferencia: solo ${difference} hora`;
+				color = 'linear-gradient(135deg, #28a745 0%, #20c997 100%)';
+				icon = '✅';
+			} else if (difference <= 2) {
+				message = `✅ Distribución muy buena. Diferencia: ${difference} horas`;
+				color = 'linear-gradient(135deg, #ffc107 0%, #fd7e14 100%)';
+				icon = '⚡';
+			} else {
+				message = `⚠️ Distribución aceptable. Diferencia: ${difference} horas`;
+				color = 'linear-gradient(135deg, #fd7e14 0%, #dc3545 100%)';
+				icon = '⚠️';
+			}
+
+			// Crear notificación
+			const notification = document.createElement('div');
+			notification.style.cssText = `
+				position: fixed;
+				top: 80px;
+				left: 50%;
+				transform: translateX(-50%);
+				background: ${color};
+				color: white;
+				padding: 15px 25px;
+				border-radius: 25px;
+				font-weight: 600;
+				font-size: 14px;
+				z-index: 1001;
+				box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+				border: 2px solid rgba(255, 255, 255, 0.2);
+				animation: slideDown 0.3s ease;
+				max-width: 400px;
+				text-align: center;
+			`;
+			notification.innerHTML = `${icon} ${message}`;
+
+			document.body.appendChild(notification);
+
+			// Eliminar notificación después de 4 segundos
+			setTimeout(() => {
+				if (notification.parentNode) {
+					notification.style.animation = 'slideUp 0.3s ease';
+					setTimeout(() => {
+						if (notification.parentNode) {
+							document.body.removeChild(notification);
+						}
+					}, 300);
+				}
+			}, 4000);
+		}
+
+		// Distribución Ultra Equilibrada - Enfoque extremo en equilibrio diario
+		function distributeUltraBalanced() {
+			if (employees.length === 0) {
+				alert('Añade empleados antes de hacer la distribución');
+				return;
+			}
+
+			// Obtener el número máximo de empleados por hora del input
+			const maxEmployeesInput = document.getElementById('maxEmployeesInput');
+			const userMaxEmployees = parseInt(maxEmployeesInput.value) || 1;
+
+			// Validar que el número sea válido
+			if (userMaxEmployees < 1 || userMaxEmployees > 10) {
+				alert('El número máximo de personas por hora debe estar entre 1 y 10');
+				maxEmployeesInput.value = 1;
+				return;
+			}
+
+			clearCalendar();
+
+			console.log(`🔥 Iniciando distribución ULTRA EQUILIBRADA...`);
+
+			const hoursPerDay = hours.length;
+			const totalDays = days.length;
+
+			// Calcular distribución exacta por día
+			const baseHoursPerEmployee = Math.floor((hoursPerDay * userMaxEmployees) / employees.length);
+			const extraHours = (hoursPerDay * userMaxEmployees) % employees.length;
+
+			console.log(`⚖️  Base: ${baseHoursPerEmployee} horas por empleado`);
+			console.log(`➕ ${extraHours} empleados trabajarán 1 hora extra por día`);
+
+			// Contador global de horas
+			const globalEmployeeHours = {};
+			employees.forEach(employee => {
+				globalEmployeeHours[employee] = 0;
+			});
+
+			// Algoritmo día por día con múltiples intentos para optimización
+			days.forEach((day, dayIndex) => {
+				console.log(`\n📅 Distribuyendo ${day} (Ultra Equilibrado)...`);
+
+				let bestDistribution = null;
+				let bestBalance = Infinity;
+
+				// Intentar múltiples distribuciones para encontrar la mejor
+				const maxAttempts = 50;
+				for (let attempt = 0; attempt < maxAttempts; attempt++) {
+					const dailyDistribution = attemptDayDistribution(day, baseHoursPerEmployee, extraHours, userMaxEmployees);
+					const balance = calculateDayBalance(dailyDistribution);
+
+					if (balance < bestBalance) {
+						bestBalance = balance;
+						bestDistribution = dailyDistribution;
+
+						// Si encontramos distribución perfecta, usar esa
+						if (balance === 0) break;
+					}
+				}
+
+				// Aplicar la mejor distribución encontrada
+				applyDayDistribution(day, bestDistribution);
+
+				// Actualizar contador global
+				Object.keys(bestDistribution).forEach(employee => {
+					globalEmployeeHours[employee] += bestDistribution[employee];
+				});
+
+				console.log(`✅ ${day}: Balance = ${bestBalance}`);
+			});
+
+			// Mostrar resultados finales
+			const globalMin = Math.min(...Object.values(globalEmployeeHours));
+			const globalMax = Math.max(...Object.values(globalEmployeeHours));
+			const globalDiff = globalMax - globalMin;
+
+			console.log(`\n🎉 Ultra Distribución completada:`);
+			console.log(`   🎯 Global: Mín: ${globalMin}h, Máx: ${globalMax}h, Diferencia: ${globalDiff}h`);
+
+			// Mostrar notificación especializada
+			showUltraDistributionResult(globalMin, globalMax, globalDiff);
+
+			updateStats();
+		}
+
+		// Función para intentar una distribución de un día específico
+		function attemptDayDistribution(day, baseHours, extraHours, maxEmployeesPerHour) {
+			const dailyHours = {};
+			employees.forEach(employee => {
+				dailyHours[employee] = 0;
+			});
+
+			// Crear pool de asignaciones necesarias
+			const assignments = [];
+			employees.forEach((employee, index) => {
+				const hoursForEmployee = baseHours + (index < extraHours ? 1 : 0);
+				for (let i = 0; i < hoursForEmployee; i++) {
+					assignments.push(employee);
+				}
+			});
+
+			// Mezclar asignaciones aleatoriamente
+			assignments.sort(() => Math.random() - 0.5);
+
+			// Distribuir en las horas del día
+			const hoursArray = [...hours];
+			hoursArray.sort(() => Math.random() - 0.5);
+
+			let assignmentIndex = 0;
+			hoursArray.forEach(hour => {
+				const employeesThisHour = Math.min(maxEmployeesPerHour, assignments.length - assignmentIndex);
+
+				for (let i = 0; i < employeesThisHour; i++) {
+					if (assignmentIndex < assignments.length) {
+						const employee = assignments[assignmentIndex];
+						dailyHours[employee]++;
+						assignmentIndex++;
+					}
+				}
+			});
+
+			return dailyHours;
+		}
+
+		// Función para calcular el balance de un día (menor es mejor)
+		function calculateDayBalance(dailyDistribution) {
+			const hoursValues = Object.values(dailyDistribution);
+			const min = Math.min(...hoursValues);
+			const max = Math.max(...hoursValues);
+			return max - min;
+		}
+
+		// Función para aplicar la distribución de un día al calendario
+		function applyDayDistribution(day, distribution) {
+			// Crear lista de asignaciones por hora
+			const hourlyAssignments = {};
+			hours.forEach(hour => {
+				hourlyAssignments[hour] = [];
+			});
+
+			// Distribuir empleados en horas específicas
+			Object.keys(distribution).forEach(employee => {
+				const hoursToWork = distribution[employee];
+
+				// Seleccionar horas aleatoriamente para este empleado
+				const availableHours = [...hours];
+				availableHours.sort(() => Math.random() - 0.5);
+
+				let assignedHours = 0;
+				for (const hour of availableHours) {
+					if (assignedHours < hoursToWork) {
+						hourlyAssignments[hour].push(employee);
+						assignedHours++;
+					}
+				}
+			});
+
+			// Aplicar al DOM
+			hours.forEach(hour => {
+				const cellId = `${day}-${hour}`;
+				const cell = document.getElementById(cellId);
+				clearCellEmployees(cell);
+
+				hourlyAssignments[hour].forEach(employee => {
+					addEmployeeToCell(cell, employee);
+				});
+			});
+		}
+
+		// Función para mostrar resultado de distribución ultra equilibrada
+		function showUltraDistributionResult(minHours, maxHours, difference) {
+			let message, color, icon;
+
+			if (difference === 0) {
+				message = `🌟 ¡DISTRIBUCIÓN ULTRA PERFECTA! Todos ${minHours} horas exactas`;
+				color = 'linear-gradient(135deg, #00b894 0%, #00cec9 100%)';
+				icon = '🌟';
+			} else if (difference === 1) {
+				message = `🎯 Ultra Equilibrio Logrado. Diferencia mínima: ${difference} hora`;
+				color = 'linear-gradient(135deg, #28a745 0%, #20c997 100%)';
+				icon = '🎯';
+			} else {
+				message = `⚡ Distribución Optimizada. Diferencia: ${difference} horas`;
+				color = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+				icon = '⚡';
+			}
+
+			// Crear notificación especializada
+			const notification = document.createElement('div');
+			notification.style.cssText = `
+				position: fixed;
+				top: 80px;
+				left: 50%;
+				transform: translateX(-50%);
+				background: ${color};
+				color: white;
+				padding: 18px 30px;
+				border-radius: 30px;
+				font-weight: 700;
+				font-size: 15px;
+				z-index: 1001;
+				box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+				border: 3px solid rgba(255, 255, 255, 0.3);
+				animation: slideDown 0.3s ease;
+				max-width: 450px;
+				text-align: center;
+				text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+			`;
+			notification.innerHTML = `${icon} ${message}`;
+
+			document.body.appendChild(notification);
+
+			// Eliminar notificación después de 5 segundos
+			setTimeout(() => {
+				if (notification.parentNode) {
+					notification.style.animation = 'slideUp 0.3s ease';
+					setTimeout(() => {
+						if (notification.parentNode) {
+							document.body.removeChild(notification);
+						}
+					}, 300);
+				}
+			}, 5000);
+		}
+
+		// Limpiar calendario
+		function clearCalendar() {
+			hours.forEach(hour => {
+				days.forEach(day => {
+					const cell = document.getElementById(`${day}-${hour}`);
+					// Limpiar solo las asignaciones de empleados, mantener el botón de intercambio
+					clearCellEmployees(cell);
+				});
+			});
+			updateStats();
+		}
+
+		// Eliminar todos los empleados
+		function clearEmployees() {
+			if (employees.length === 0) {
+				alert('No hay empleados para eliminar');
+				return;
+			}
+
+			if (confirm('¿Estás seguro de que quieres eliminar todos los empleados?')) {
+				employees = [];
+				employeeColors = {}; // Limpiar también los colores asignados
+
+				// Limpiar asignaciones de días
+				days.forEach(day => {
+					dayEmployees[day] = [];
+				});
+
+				updateEmployeesPool(); // Usar la nueva función
+				clearCalendar();
+				updateStats();
+				updateAllDaySlots(); // Actualizar slots
+			}
+		}			// Actualizar estadísticas
+		function updateStats() {
+			const totalEmployeesElement = document.getElementById('totalEmployees');
+			const totalAssignmentsElement = document.getElementById('totalAssignments');
+			const coveragePercentageElement = document.getElementById('coveragePercentage');
+
+			// Total de empleados
+			totalEmployeesElement.textContent = employees.length;
+
+			// Total de asignaciones
+			let totalAssignments = 0;
+			hours.forEach(hour => {
+				days.forEach(day => {
+					const cell = document.getElementById(`${day}-${hour}`);
+					totalAssignments += cell.children.length;
+				});
+			});
+			totalAssignmentsElement.textContent = totalAssignments;
+
+			// Porcentaje de cobertura
+			const totalSlots = hours.length * days.length;
+			let occupiedSlots = 0;
+			hours.forEach(hour => {
+				days.forEach(day => {
+					const cell = document.getElementById(`${day}-${hour}`);
+					if (cell.children.length > 0) {
+						occupiedSlots++;
+					}
+				});
+			});
+			const coverage = totalSlots > 0 ? Math.round((occupiedSlots / totalSlots) * 100) : 0;
+			coveragePercentageElement.textContent = `${coverage}%`;
+
+			// Actualizar horas trabajadas por empleado
+			updateEmployeeHours();
+		}
+
+		// Función para calcular estadísticas de distribución diaria
+		function calculateDailyDistributionStats() {
+			const dailyStats = {};
+
+			// Inicializar estructura de datos
+			days.forEach(day => {
+				dailyStats[day] = {};
+				employees.forEach(employee => {
+					dailyStats[day][employee] = 0;
+				});
+			});
+
+			// Contar horas por empleado por día
+			hours.forEach(hour => {
+				days.forEach(day => {
+					const cell = document.getElementById(`${day}-${hour}`);
+					const assignments = cell.children;
+					for (let i = 0; i < assignments.length; i++) {
+						const assignment = assignments[i];
+						if (assignment.className === 'employee-assignment') {
+							const employeeName = assignment.textContent;
+							if (dailyStats[day][employeeName] !== undefined) {
+								dailyStats[day][employeeName]++;
+							}
+						}
+					}
+				});
+			});
+
+			return dailyStats;
+		}
+
+		// Actualizar horas trabajadas por empleado
+		function updateEmployeeHours() {
+			const employeeHoursList = document.getElementById('employeeHoursList');
+
+			// Contar horas por empleado
+			const employeeHours = {};
+
+			// Inicializar contadores para todos los empleados
+			employees.forEach(employee => {
+				employeeHours[employee] = 0;
+			});
+
+			// Contar asignaciones en el calendario
+			hours.forEach(hour => {
+				days.forEach(day => {
+					const cell = document.getElementById(`${day}-${hour}`);
+					const assignments = cell.children;
+					for (let i = 0; i < assignments.length; i++) {
+						const employeeName = assignments[i].textContent;
+						if (employeeHours.hasOwnProperty(employeeName)) {
+							employeeHours[employeeName]++;
+						}
+					}
+				});
+			});
+
+			// Limpiar la lista
+			employeeHoursList.innerHTML = '';
+
+			// Si no hay empleados
+			if (employees.length === 0) {
+				employeeHoursList.innerHTML = `
+					<div style="text-align: center; padding: 3rem; color: #6b7280; font-style: italic;">
+						<div style="font-size: 3rem; margin-bottom: 1rem;">👥</div>
+						<h4 style="margin: 0 0 0.5rem 0; color: #374151;">No hay empleados registrados</h4>
+						<p style="margin: 0; font-size: 0.9rem;">Agrega empleados para comenzar a gestionar horarios</p>
+					</div>`;
+				return;
+			}
+
+			// Verificar si hay asignaciones
+			const hasAssignments = Object.values(employeeHours).some(hours => hours > 0);
+			if (!hasAssignments) {
+				employeeHoursList.innerHTML = `
+					<div style="text-align: center; padding: 3rem; color: #6b7280; font-style: italic;">
+						<div style="font-size: 3rem; margin-bottom: 1rem;">📋</div>
+						<h4 style="margin: 0 0 0.5rem 0; color: #374151;">No hay empleados asignados</h4>
+						<p style="margin: 0; font-size: 0.9rem;">Asigna empleados al calendario para ver las estadísticas</p>
+					</div>`;
+				return;
+			}
+
+			// Calcular estadísticas avanzadas
+			const hoursValues = Object.values(employeeHours);
+			const minHours = Math.min(...hoursValues);
+			const maxHours = Math.max(...hoursValues);
+			const totalHours = hoursValues.reduce((sum, hours) => sum + hours, 0);
+			const avgHours = (totalHours / employees.length).toFixed(1);
+			const difference = maxHours - minHours;
+			const median = calculateMedian(hoursValues);
+			const efficiency = ((totalHours / (hours.length * days.length)) * 100).toFixed(1);
+
+			// Crear estadísticas resumidas mejoradas
+			const summaryStats = document.createElement('div');
+			summaryStats.className = 'summary-stats';
+
+			const stats = [
+				{ value: totalHours, label: 'Total Horas', icon: '⏰' },
+				{ value: avgHours, label: 'Promedio', icon: '📊' },
+				{ value: difference, label: 'Diferencia', icon: '📈' },
+				{ value: `${efficiency}%`, label: 'Cobertura', icon: '📋' },
+				{ value: median, label: 'Mediana', icon: '🎯' }
+			];
+
+			stats.forEach(stat => {
+				const statElement = document.createElement('div');
+				statElement.className = 'summary-stat';
+				statElement.innerHTML = `
+					<div class="summary-stat-number">${stat.icon} ${stat.value}</div>
+					<div class="summary-stat-label">${stat.label}</div>
+				`;
+				summaryStats.appendChild(statElement);
+			});
+
+			employeeHoursList.appendChild(summaryStats);
+
+			// Crear información de equilibrio mejorada
+			const balanceInfo = createBalanceInfo(difference, maxHours, minHours, avgHours);
+			employeeHoursList.appendChild(balanceInfo);
+
+			// Añadir estadísticas de distribución diaria
+			const dailyStats = calculateDailyDistributionStats();
+			const dailyDistributionInfo = createDailyDistributionInfo(dailyStats);
+			employeeHoursList.appendChild(dailyDistributionInfo);
+
+			// Crear ranking de empleados
+			const rankingInfo = createEmployeeRanking(employeeHours, avgHours);
+			employeeHoursList.appendChild(rankingInfo);
+
+			// Crear contenedor para las tarjetas de empleados
+			const cardsContainer = document.createElement('div');
+			cardsContainer.className = 'employees-cards-container';
+
+			// Ordenar empleados por número de horas (descendente)
+			const sortedEmployees = Object.entries(employeeHours)
+				.sort(([, a], [, b]) => b - a);
+
+			// Crear elementos para cada empleado
+			sortedEmployees.forEach(([employeeName, hoursCount], index) => {
+				const item = createEmployeeCard(employeeName, hoursCount, maxHours, minHours, avgHours, index + 1);
+				cardsContainer.appendChild(item);
+			});
+
+			employeeHoursList.appendChild(cardsContainer);
+		}
+
+		// Función auxiliar para calcular la mediana
+		function calculateMedian(values) {
+			const sorted = [...values].sort((a, b) => a - b);
+			const mid = Math.floor(sorted.length / 2);
+			return sorted.length % 2 !== 0 ? sorted[mid] : ((sorted[mid - 1] + sorted[mid]) / 2).toFixed(1);
+		}
+
+		// Crear información de equilibrio mejorada
+		function createBalanceInfo(difference, maxHours, minHours, avgHours) {
+			const balanceInfo = document.createElement('div');
+			balanceInfo.className = 'balance-info';
+
+			let balanceClass = 'poor';
+			let balanceText = '';
+			let icon = '';
+			let recommendation = '';
+
+			if (difference === 0) {
+				balanceClass = 'perfect';
+				icon = '🎯';
+				balanceText = 'Distribución Perfectamente Equilibrada';
+				recommendation = 'Excelente distribución de cargas de trabajo.';
+			} else if (difference <= 1) {
+				balanceClass = 'good';
+				icon = '✅';
+				balanceText = 'Distribución Bien Equilibrada';
+				recommendation = 'Muy buena distribución con mínimas diferencias.';
+			} else if (difference <= 2) {
+				balanceClass = 'moderate';
+				icon = '⚠️';
+				balanceText = 'Distribución Moderadamente Equilibrada';
+				recommendation = 'Considera redistribuir algunas horas para mejor equilibrio.';
+			} else {
+				balanceClass = 'poor';
+				icon = '❌';
+				balanceText = 'Distribución Poco Equilibrada';
+				recommendation = 'Se recomienda redistribuir las cargas de trabajo.';
+			}
+
+			balanceInfo.classList.add(balanceClass);
+			balanceInfo.innerHTML = `
+				<div style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">
+					${icon} ${balanceText}
+				</div>
+				<div style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 0.5rem;">
+					${recommendation}
+				</div>
+				<div style="font-size: 0.85rem; font-weight: 500;">
+					Rango: ${minHours} - ${maxHours} horas | Diferencia: ${difference} horas
+				</div>
+			`;
+
+			return balanceInfo;
+		}
+
+		// Crear ranking de empleados
+		function createEmployeeRanking(employeeHours, avgHours) {
+			const rankingContainer = document.createElement('div');
+			rankingContainer.className = 'daily-distribution-info';
+
+			const sortedEmployees = Object.entries(employeeHours)
+				.sort(([, a], [, b]) => b - a);
+
+			const topPerformers = sortedEmployees.slice(0, 3);
+			const needsAttention = sortedEmployees.filter(([, hours]) => hours < avgHours).slice(-2);
+
+			rankingContainer.innerHTML = `
+				<h4>🏆 Ranking y Análisis</h4>
+				<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+					<div style="background: rgba(34, 197, 94, 0.1); padding: 1rem; border-radius: 8px; border: 1px solid rgba(34, 197, 94, 0.2);">
+						<h5 style="color: #16a34a; margin: 0 0 0.5rem 0;">🥇 Más Activos</h5>
+						${topPerformers.map(([name, hours], i) =>
+				`<div style="font-size: 0.9rem; margin: 0.2rem 0;">${['🥇', '🥈', '🥉'][i]} ${name}: ${hours} horas</div>`
+			).join('')}
+					</div>
+					${needsAttention.length > 0 ? `
+					<div style="background: rgba(245, 158, 11, 0.1); padding: 1rem; border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.2);">
+						<h5 style="color: #d97706; margin: 0 0 0.5rem 0;">⚡ Necesitan Más Horas</h5>
+						${needsAttention.map(([name, hours]) =>
+				`<div style="font-size: 0.9rem; margin: 0.2rem 0;">📌 ${name}: ${hours} horas</div>`
+			).join('')}
+					</div>
+					` : ''}
+				</div>
+			`;
+
+			return rankingContainer;
+		}
+
+		// Crear tarjeta de empleado mejorada
+		function createEmployeeCard(employeeName, hoursCount, maxHours, minHours, avgHours, position) {
+			const item = document.createElement('div');
+			item.className = 'employee-hours-item';
+
+			// Aplicar el color del empleado como variable CSS
+			const employeeColor = getEmployeeColor(employeeName);
+			item.style.setProperty('--employee-color', employeeColor);
+
+			// Destacar empleados con más o menos horas
+			if (hoursCount === maxHours && maxHours > minHours) {
+				item.classList.add('max-hours');
+			} else if (hoursCount === minHours && maxHours > minHours) {
+				item.classList.add('min-hours');
+			}
+
+			// Información del empleado
+			const employeeInfo = document.createElement('div');
+			employeeInfo.className = 'employee-info';
+
+			const nameElement = document.createElement('div');
+			nameElement.className = 'employee-hours-name';
+			nameElement.textContent = `#${position} ${employeeName}`;
+
+			const subtitleElement = document.createElement('div');
+			subtitleElement.className = 'employee-subtitle';
+
+			if (hoursCount === maxHours && maxHours > minHours) {
+				subtitleElement.textContent = '👑 Máximas Horas';
+			} else if (hoursCount === minHours && maxHours > minHours) {
+				subtitleElement.textContent = '📈 Necesita Más Horas';
+			} else if (hoursCount >= avgHours) {
+				subtitleElement.textContent = '✅ Bien Equilibrado';
+			} else {
+				subtitleElement.textContent = '⚡ Por Debajo del Promedio';
+			}
+
+			// Agregar información adicional
+			const additionalInfo = document.createElement('div');
+			additionalInfo.style.fontSize = '0.8rem';
+			additionalInfo.style.color = '#6b7280';
+			additionalInfo.style.marginTop = '0.3rem';
+
+			const percentage = ((hoursCount / (hours.length * days.length)) * 100).toFixed(1);
+			additionalInfo.textContent = `${percentage}% de cobertura total`;
+
+			employeeInfo.appendChild(nameElement);
+			employeeInfo.appendChild(subtitleElement);
+			employeeInfo.appendChild(additionalInfo);
+
+			// Display de horas
+			const hoursDisplay = document.createElement('div');
+			hoursDisplay.className = 'hours-display';
+
+			const hoursSpan = document.createElement('div');
+			hoursSpan.className = 'employee-hours-count';
+			hoursSpan.textContent = hoursCount;
+
+			// Aplicar clases según la relación con el promedio
+			if (hoursCount > avgHours) {
+				hoursSpan.classList.add('above-average');
+			} else if (hoursCount < avgHours) {
+				hoursSpan.classList.add('below-average');
+			}
+
+			const hoursLabel = document.createElement('div');
+			hoursLabel.className = 'hours-label';
+			hoursLabel.textContent = hoursCount === 1 ? 'Hora' : 'Horas';
+
+			hoursDisplay.appendChild(hoursSpan);
+			hoursDisplay.appendChild(hoursLabel);
+
+			item.appendChild(employeeInfo);
+			item.appendChild(hoursDisplay);
+
+			return item;
+		}
+
+		// Función para crear información de distribución diaria
+		function createDailyDistributionInfo(dailyStats) {
+			const dailyInfoContainer = document.createElement('div');
+			dailyInfoContainer.className = 'balance-info';
+			dailyInfoContainer.style.background = 'linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%)';
+			dailyInfoContainer.style.borderLeftColor = '#2196f3';
+			dailyInfoContainer.style.marginTop = '15px';
+
+			// Calcular estadísticas diarias
+			const dailyAnalysis = {};
+			let totalDailyBalance = 0;
+			let perfectDays = 0;
+
+			days.forEach(day => {
+				const dayHours = Object.values(dailyStats[day]);
+				const dayMin = Math.min(...dayHours);
+				const dayMax = Math.max(...dayHours);
+				const dayDiff = dayMax - dayMin;
+				const dayTotal = dayHours.reduce((sum, h) => sum + h, 0);
+				const dayAvg = dayTotal / employees.length;
+
+				dailyAnalysis[day] = {
+					min: dayMin,
+					max: dayMax,
+					difference: dayDiff,
+					total: dayTotal,
+					average: dayAvg.toFixed(1)
+				};
+
+				totalDailyBalance += dayDiff;
+				if (dayDiff === 0) perfectDays++;
+			});
+
+			const avgDailyDifference = (totalDailyBalance / days.length).toFixed(1);
+
+			// Crear título y resumen
+			let dailyIcon = '📅';
+			let dailyTitle = 'Distribución Diaria';
+			let dailySummary = '';
+
+			if (perfectDays === days.length) {
+				dailyIcon = '🌟';
+				dailyTitle = 'Distribución Diaria Perfecta';
+				dailySummary = 'Todos los días tienen distribución perfectamente equilibrada';
+			} else if (perfectDays >= days.length * 0.8) {
+				dailyIcon = '⭐';
+				dailyTitle = 'Distribución Diaria Excelente';
+				dailySummary = `${perfectDays} de ${days.length} días con distribución perfecta`;
+			} else if (avgDailyDifference <= 1) {
+				dailyIcon = '✅';
+				dailyTitle = 'Distribución Diaria Muy Buena';
+				dailySummary = `Diferencia promedio diaria: ${avgDailyDifference} horas`;
+			} else {
+				dailyIcon = '⚡';
+				dailyTitle = 'Distribución Diaria Mejorable';
+				dailySummary = `Diferencia promedio diaria: ${avgDailyDifference} horas`;
+			}
+
+			// HTML de la información diaria
+			dailyInfoContainer.innerHTML = `
+				<strong>${dailyIcon} ${dailyTitle}</strong><br>
+				<small>${dailySummary}</small>
+				<div style="margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; font-size: 11px;">
+					${days.map(day => {
+				const analysis = dailyAnalysis[day];
+				const dayCapitalized = day.charAt(0).toUpperCase() + day.slice(1);
+				let dayColor = '#6c757d';
+
+				if (analysis.difference === 0) dayColor = '#28a745';
+				else if (analysis.difference === 1) dayColor = '#20c997';
+				else if (analysis.difference <= 2) dayColor = '#ffc107';
+				else dayColor = '#dc3545';
+
+				return `
+							<div style="background: rgba(255,255,255,0.7); padding: 6px; border-radius: 6px; text-align: center; border-left: 3px solid ${dayColor};">
+								<div style="font-weight: 600; color: #2c3e50;">${dayCapitalized}</div>
+								<div style="color: ${dayColor}; font-weight: 500;">
+									${analysis.min === analysis.max ?
+						`${analysis.min}h (todos)` :
+						`${analysis.min}-${analysis.max}h`
+					}
+								</div>
+								<div style="color: #6c757d; font-size: 10px;">
+									Dif: ${analysis.difference}h
+								</div>
+							</div>
+						`;
+			}).join('')}
+				</div>
+			`;
+
+			return dailyInfoContainer;
+		}
+
+		// Función para actualizar textos dinámicos basados en la configuración
+		function updateDynamicTexts() {
+			// Calcular horas totales de cada turno
+			const morningHours = HORARIOS_CONFIG.mañana.final - HORARIOS_CONFIG.mañana.inicio;
+			const afternoonHours = HORARIOS_CONFIG.tarde.final - HORARIOS_CONFIG.tarde.inicio;
+
+			// Actualizar descripción principal
+			const descriptionText = document.getElementById('description-text');
+			descriptionText.textContent = `Gestiona y distribuye empleados por franjas horarias: Mañana (${HORARIOS_CONFIG.mañana.inicio}:00-${HORARIOS_CONFIG.mañana.final}:00) y Tarde (${HORARIOS_CONFIG.tarde.inicio}:00-${HORARIOS_CONFIG.tarde.final}:00)`;
+
+			// Actualizar leyenda de turnos
+			const morningLegend = document.getElementById('morning-legend');
+			const afternoonLegend = document.getElementById('afternoon-legend');
+
+			morningLegend.textContent = `Turno Mañana: ${HORARIOS_CONFIG.mañana.inicio}:00-${HORARIOS_CONFIG.mañana.final}:00 (${morningHours} horas)`;
+			afternoonLegend.textContent = `Turno Tarde: ${HORARIOS_CONFIG.tarde.inicio}:00-${HORARIOS_CONFIG.tarde.final}:00 (${afternoonHours} horas)`;
+		}
+
+		// ==================== FUNCIONES PARA SLIDERS POR DÍA ====================
+
+		// Función para inicializar los sliders de días
+		function initDaySliders() {
+			const slidersContainer = document.getElementById('slidersContainer');
+			slidersContainer.innerHTML = '';
+
+			days.forEach(day => {
+				const daySlider = document.createElement('div');
+				daySlider.className = 'day-slider';
+				daySlider.innerHTML = `
+					<h4>${day.charAt(0).toUpperCase() + day.slice(1)}</h4>
+					<div class="slider-employees" id="slider-employees-${day}">
+						<em style="color: #6c757d; font-size: 11px;">Ningún empleado asignado</em>
+					</div>
+					<div class="day-controls">
+						<button class="btn-day btn-add-employee" onclick="showEmployeeSelector('${day}')">
+							➕ Añadir
+						</button>
+						<button class="btn-day btn-random-day" onclick="randomAssignDay('${day}')">
+							🎲 Aleatorio
+						</button>
+						<button class="btn-day btn-clear-day" onclick="clearDay('${day}')">
+							🧹 Limpiar
+						</button>
+					</div>
+					<div class="available-employees" id="available-employees-${day}" style="display: none;">
+						<!-- Lista de empleados disponibles -->
+					</div>
+				`;
+				slidersContainer.appendChild(daySlider);
+			});
+
+			updateAllDaySliders();
+		}
+
+		// Función para mostrar/ocultar selector de empleados
+		function showEmployeeSelector(day) {
+			const availableDiv = document.getElementById(`available-employees-${day}`);
+			const isVisible = availableDiv.style.display !== 'none';
+
+			// Ocultar todos los selectores primero
+			days.forEach(d => {
+				const div = document.getElementById(`available-employees-${d}`);
+				div.style.display = 'none';
+			});
+
+			if (!isVisible) {
+				updateAvailableEmployees(day);
+				availableDiv.style.display = 'block';
+			}
+		}
+
+		// Función para actualizar la lista de empleados disponibles
+		function updateAvailableEmployees(day) {
+			const availableDiv = document.getElementById(`available-employees-${day}`);
+			availableDiv.innerHTML = '';
+
+			if (employees.length === 0) {
+				availableDiv.innerHTML = '<div class="available-employee">No hay empleados registrados</div>';
+				return;
+			}
+
+			employees.forEach(employee => {
+				const employeeDiv = document.createElement('div');
+				employeeDiv.className = 'available-employee';
+
+				// Aplicar color del empleado
+				const employeeColor = getEmployeeColor(employee);
+				employeeDiv.style.background = employeeColor;
+				applyOptimalTextColor(employeeDiv, employeeColor);
+
+				// Marcar si ya está asignado a este día
+				const isAssigned = dayEmployees[day].includes(employee);
+				if (isAssigned) {
+					employeeDiv.classList.add('selected');
+				}
+
+				employeeDiv.textContent = employee;
+				employeeDiv.onclick = () => toggleEmployeeForDay(employee, day);
+				availableDiv.appendChild(employeeDiv);
+			});
+		}
+
+		// Función para agregar/quitar empleado de un día
+		function toggleEmployeeForDay(employee, day) {
+			const index = dayEmployees[day].indexOf(employee);
+
+			if (index === -1) {
+				// Agregar empleado al día
+				dayEmployees[day].push(employee);
+			} else {
+				// Quitar empleado del día
+				dayEmployees[day].splice(index, 1);
+			}
+
+			updateDaySlider(day);
+			updateAvailableEmployees(day);
+		}
+
+		// Función para actualizar un slider de día específico
+		function updateDaySlider(day) {
+			const employeesDiv = document.getElementById(`slider-employees-${day}`);
+			employeesDiv.innerHTML = '';
+
+			if (dayEmployees[day].length === 0) {
+				employeesDiv.innerHTML = '<em style="color: #6c757d; font-size: 11px;">Ningún empleado asignado</em>';
+				return;
+			}
+
+			dayEmployees[day].forEach(employee => {
+				const tag = document.createElement('div');
+				tag.className = 'slider-employee-tag';
+				tag.textContent = employee;
+				tag.style.background = getEmployeeColor(employee);
+				tag.onclick = () => removeEmployeeFromDay(employee, day);
+				employeesDiv.appendChild(tag);
+			});
+		}
+
+		// Función para actualizar todos los sliders
+		function updateAllDaySliders() {
+			days.forEach(day => {
+				updateDaySlider(day);
+			});
+		}
+
+		// Función para asignación aleatoria de un día específico
+		function randomAssignDay(day) {
+			if (employees.length === 0) {
+				alert('No hay empleados registrados para asignar');
+				return;
+			}
+
+			// Limpiar asignaciones previas del día
+			clearDay(day);
+
+			// Obtener empleados asignados a este día
+			const dayAvailableEmployees = dayEmployees[day].length > 0 ? dayEmployees[day] : employees;
+
+			if (dayAvailableEmployees.length === 0) {
+				alert(`No hay empleados asignados para ${day}. Usa el selector para agregar empleados primero.`);
+				return;
+			}
+
+			// Limpiar el calendario para este día manteniendo los botones de intercambio
+			const dayIndex = days.indexOf(day);
+			hours.forEach((hour, hourIndex) => {
+				const calendarBody = document.getElementById('calendarBody');
+				const row = calendarBody.children[hourIndex];
+				if (row) {
+					const dayCell = row.children[dayIndex + 1]; // +1 porque la primera columna es la hora
+					if (dayCell) {
+						// Usar clearCellEmployees para mantener los botones de intercambio
+						clearCellEmployees(dayCell);
+
+						// Si no hay botón de intercambio, crearlo
+						if (!dayCell.querySelector('.swap-button')) {
+							const swapButton = document.createElement('button');
+							swapButton.type = 'button';
+							swapButton.className = 'swap-button';
+							swapButton.innerHTML = '🔄';
+							swapButton.onclick = () => initiateSwap(day, hour);
+							swapButton.title = 'Intercambiar empleados con otra hora';
+							dayCell.appendChild(swapButton);
+						}
+					}
+				}
+			});
+
+			// Asignar empleados aleatoriamente a las horas de este día
+			const maxEmployees = parseInt(document.getElementById('maxEmployeesInput').value);
+
+			hours.forEach((hour, hourIndex) => {
+				const calendarBody = document.getElementById('calendarBody');
+				const row = calendarBody.children[hourIndex];
+				if (row) {
+					const dayCell = row.children[dayIndex + 1];
+					if (dayCell) {
+						// Limpiar la celda primero
+						clearCellEmployees(dayCell);
+
+						// Seleccionar empleados aleatoriamente
+						const shuffled = [...dayAvailableEmployees].sort(() => 0.5 - Math.random());
+						const selectedEmployees = shuffled.slice(0, maxEmployees);
+
+						selectedEmployees.forEach(employee => {
+							addEmployeeToCell(dayCell, employee);
+						});
+					}
+				}
+			});
+
+			updateStats();
+			updateEmployeeHours();
+		}
+
+		// Función para limpiar un día específico
+		function clearDay(day) {
+			const dayIndex = days.indexOf(day);
+
+			hours.forEach((hour, hourIndex) => {
+				const calendarBody = document.getElementById('calendarBody');
+				const row = calendarBody.children[hourIndex];
+				if (row) {
+					const dayCell = row.children[dayIndex + 1];
+					if (dayCell) {
+						// Limpiar solo las asignaciones de empleados, mantener el botón de intercambio
+						clearCellEmployees(dayCell);
+					}
+				}
+			});
+
+			updateStats();
+			updateEmployeeHours();
+		}
+
+		// ==================== FUNCIONES DE INTERCAMBIO DE HORAS ====================
+
+		let swapState = {
+			active: false,
+			sourceDay: null,
+			sourceHour: null,
+			sourceCellId: null
+		};
+
+		// Función para iniciar el proceso de intercambio
+		function initiateSwap(day, hour) {
+			const cellId = `${day}-${hour}`;
+			const cell = document.getElementById(cellId);
+
+			if (!swapState.active) {
+				// Iniciar modo intercambio
+				swapState.active = true;
+				swapState.sourceDay = day;
+				swapState.sourceHour = hour;
+				swapState.sourceCellId = cellId;
+
+				// Marcar celda origen
+				cell.classList.add('swap-source');
+
+				// Activar botón de la celda origen
+				const swapButton = cell.querySelector('.swap-button');
+				swapButton.classList.add('active');
+
+				// Marcar todas las demás celdas como posibles destinos
+				hours.forEach(h => {
+					days.forEach(d => {
+						const targetCellId = `${d}-${h}`;
+						if (targetCellId !== cellId) {
+							const targetCell = document.getElementById(targetCellId);
+							targetCell.classList.add('swap-target');
+							targetCell.onclick = () => executeSwap(d, h);
+						}
+					});
+				});
+
+				// Mostrar instrucciones
+				document.getElementById('swapInstruction').style.display = 'block';
+
+			} else if (cellId === swapState.sourceCellId) {
+				// Cancelar intercambio si se hace clic en la misma celda
+				cancelSwap();
+			} else {
+				// Ejecutar intercambio
+				executeSwap(day, hour);
+			}
+		}
+
+		// Función para ejecutar el intercambio entre dos horas
+		function executeSwap(targetDay, targetHour) {
+			if (!swapState.active) return;
+
+			const sourceCellId = swapState.sourceCellId;
+			const targetCellId = `${targetDay}-${targetHour}`;
+
+			const sourceCell = document.getElementById(sourceCellId);
+			const targetCell = document.getElementById(targetCellId);
+
+			// Obtener empleados de ambas celdas (excluyendo el botón de intercambio)
+			const sourceEmployees = Array.from(sourceCell.children)
+				.filter(child => child.className === 'employee-assignment')
+				.map(child => ({
+					name: child.textContent,
+					style: child.style.background
+				}));
+
+			const targetEmployees = Array.from(targetCell.children)
+				.filter(child => child.className === 'employee-assignment')
+				.map(child => ({
+					name: child.textContent,
+					style: child.style.background
+				}));
+
+			// Limpiar ambas celdas (manteniendo solo el botón de intercambio)
+			clearCellEmployees(sourceCell);
+			clearCellEmployees(targetCell);
+
+			// Intercambiar empleados
+			targetEmployees.forEach(employee => {
+				addEmployeeToCell(sourceCell, employee.name, employee.style);
+			});
+
+			sourceEmployees.forEach(employee => {
+				addEmployeeToCell(targetCell, employee.name, employee.style);
+			});
+
+			// Mostrar mensaje de confirmación
+			showSwapConfirmation(swapState.sourceDay, swapState.sourceHour, targetDay, targetHour);
+
+			// Cancelar modo intercambio
+			cancelSwap();
+
+			// Actualizar estadísticas
+			updateStats();
+			updateEmployeeHours();
+		}
+
+		// Función para limpiar empleados de una celda (manteniendo el botón de intercambio)
+		function clearCellEmployees(cell) {
+			const elementsToRemove = Array.from(cell.children)
+				.filter(child => child.className === 'employee-assignment');
+
+			elementsToRemove.forEach(element => {
+				cell.removeChild(element);
+			});
+		}
+
+		// Función para agregar un empleado a una celda
+		function addEmployeeToCell(cell, employeeName, backgroundColor) {
+			const assignment = document.createElement('div');
+			assignment.className = 'employee-assignment';
+			assignment.textContent = employeeName;
+			const employeeColor = backgroundColor || getEmployeeColor(employeeName);
+			assignment.style.background = employeeColor;
+			applyOptimalTextColor(assignment, employeeColor);
+			assignment.draggable = true;
+			assignment.setAttribute('data-employee', employeeName);
+
+			// Variable para controlar si se está arrastrando
+			let isDragging = false;
+			let dragStartTime = 0;
+
+			// Agregar eventos de drag para devolver al pool
+			assignment.addEventListener('dragstart', (e) => {
+				isDragging = true;
+				dragStartTime = Date.now();
+				e.dataTransfer.setData('text/plain', employeeName);
+
+				// Obtener información de posición desde el ID de la celda
+				const cellId = cell.id;
+				if (cellId) {
+					const [day, hour] = cellId.split('-');
+					e.dataTransfer.setData('source-day', day);
+					e.dataTransfer.setData('source-hour', hour);
+				}
+
+				assignment.classList.add('dragging');
+			});
+
+			assignment.addEventListener('dragend', () => {
+				assignment.classList.remove('dragging');
+				// Resetear el estado después de un breve delay
+				setTimeout(() => {
+					isDragging = false;
+				}, 100);
+			});
+
+			// Agregar evento click para cambiar empleado (después de los eventos de drag)
+			assignment.addEventListener('click', (e) => {
+				// Verificar si acaba de terminar un drag operation
+				const timeSinceStart = Date.now() - dragStartTime;
+				if (isDragging || timeSinceStart < 200) {
+					console.log('Click ignored due to recent drag operation');
+					return;
+				}
+
+				console.log('Employee assignment clicked!', employeeName);
+				e.stopPropagation();
+				e.preventDefault();
+				const cellId = cell.id;
+				if (cellId) {
+					const [day, hour] = cellId.split('-');
+					console.log('Calling showEmployeeChangeModal with:', { day, hour, employeeName });
+					showEmployeeChangeModal(assignment, employeeName, day, hour, cell);
+				} else {
+					console.error('Cell ID not found:', cell);
+				}
+			});
+
+			cell.appendChild(assignment);
+		}
+
+		// Función para cancelar el modo intercambio
+		function cancelSwap() {
+			if (!swapState.active) return;
+
+			// Limpiar estado
+			swapState.active = false;
+
+			// Limpiar clases de todas las celdas
+			hours.forEach(hour => {
+				days.forEach(day => {
+					const cellId = `${day}-${hour}`;
+					const cell = document.getElementById(cellId);
+					cell.classList.remove('swap-source', 'swap-target');
+					cell.onclick = null;
+
+					const swapButton = cell.querySelector('.swap-button');
+					if (swapButton) {
+						swapButton.classList.remove('active');
+					}
+				});
+			});
+
+			// Ocultar instrucciones
+			document.getElementById('swapInstruction').style.display = 'none';
+
+			// Limpiar estado
+			swapState.sourceDay = null;
+			swapState.sourceHour = null;
+			swapState.sourceCellId = null;
+		}
+
+		// Función para mostrar mensaje de confirmación del intercambio
+		function showSwapConfirmation(sourceDay, sourceHour, targetDay, targetHour) {
+			const sourceRange = hourRanges[hours.indexOf(sourceHour)];
+			const targetRange = hourRanges[hours.indexOf(targetHour)];
+
+			const message = `✅ Intercambio realizado: ${sourceDay} ${sourceRange} ↔ ${targetDay} ${targetRange}`;
+
+			// Crear elemento de notificación temporal
+			const notification = document.createElement('div');
+			notification.style.cssText = `
+				position: fixed;
+				top: 80px;
+				left: 50%;
+				transform: translateX(-50%);
+				background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+				color: white;
+				padding: 15px 25px;
+				border-radius: 25px;
+				font-weight: 600;
+				font-size: 14px;
+				z-index: 1001;
+				box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+				border: 2px solid rgba(255, 255, 255, 0.2);
+				animation: slideDown 0.3s ease;
+			`;
+			notification.textContent = message;
+
+			document.body.appendChild(notification);
+
+			// Eliminar notificación después de 3 segundos
+			setTimeout(() => {
+				if (notification.parentNode) {
+					notification.style.animation = 'slideUp 0.3s ease';
+					setTimeout(() => {
+						if (notification.parentNode) {
+							document.body.removeChild(notification);
+						}
+					}, 300);
+				}
+			}, 3000);
+		}
+
+		// ==================== FUNCIONES PARA SELECTOR DE EMPLEADOS ====================
+		function showEmployeeChangeModal(assignment, currentEmployee, day, hour, cell) {
+			console.log('=== Modal Debug ===');
+			console.log('Current employee:', currentEmployee);
+			console.log('Day:', day, 'Hour:', hour);
+
+			const modal = document.getElementById('employeeSelector');
+			const employeeList = document.getElementById('availableEmployeesList');
+			const currentEmployeeNameSpan = document.getElementById('currentEmployeeName');
+
+			console.log('Modal found:', !!modal);
+			console.log('Employee list found:', !!employeeList);
+
+			if (!modal || !employeeList) {
+				console.error('Modal elements not found');
+				return;
+			}
+
+			// Actualizar el nombre del empleado actual
+			if (currentEmployeeNameSpan) {
+				currentEmployeeNameSpan.textContent = currentEmployee;
+			}
+
+			// Limpiar contenido previo
+			employeeList.innerHTML = '';
+
+			// Obtener empleados disponibles para este día
+			const availableEmployees = dayEmployees[day] || [];
+			console.log('Available employees for day:', availableEmployees);
+
+			// Si no hay empleados específicos para este día, usar todos los empleados
+			let employeesToShow = availableEmployees;
+			if (availableEmployees.length === 0) {
+				console.log('No specific employees for this day, using all employees');
+				employeesToShow = employees || [];
+				console.log('All employees available:', employeesToShow);
+			}
+
+			// Filtrar para excluir el empleado actual
+			const otherEmployees = employeesToShow.filter(emp => emp !== currentEmployee);
+			console.log('Other employees (excluding current):', otherEmployees);
+
+			if (otherEmployees.length === 0) {
+				const message = employeesToShow.length === 0
+					? '<p style="text-align: center; color: #666; padding: 20px;">No hay empleados disponibles</p>'
+					: '<p style="text-align: center; color: #666; padding: 20px;">No hay otros empleados disponibles (solo está asignado el empleado actual)</p>';
+				employeeList.innerHTML = message;
+			} else {
+				otherEmployees.forEach((employeeName, index) => {
+					console.log(`Creating option ${index + 1}:`, employeeName);
+
+					const employeeOption = document.createElement('div');
+					employeeOption.className = 'employee-option';
+					employeeOption.style.backgroundColor = employeeColors[employeeName] || '#3b82f6';
+					employeeOption.style.color = getOptimalTextColor(employeeColors[employeeName] || '#3b82f6');
+					employeeOption.style.cursor = 'pointer';
+					employeeOption.innerHTML = `
+						<span class="employee-name">${employeeName}</span>
+						<span class="employee-badge">Disponible</span>
+					`;
+
+					// Método simple y directo para el click
+					employeeOption.onclick = function () {
+						console.log('=== Click Event Fired ===');
+						console.log('Selected employee:', employeeName);
+						console.log('Replacing:', currentEmployee, '->', employeeName);
+
+						try {
+							replaceEmployee(assignment, currentEmployee, employeeName, day, hour, cell);
+							closeEmployeeSelector();
+							console.log('Employee replacement completed');
+						} catch (error) {
+							console.error('Error during replacement:', error);
+						}
+					};
+
+					// También agregar event listener como backup
+					employeeOption.addEventListener('click', function (e) {
+						e.stopPropagation();
+						console.log('=== Event Listener Fired ===');
+						console.log('Selected employee via addEventListener:', employeeName);
+					});
+
+					employeeList.appendChild(employeeOption);
+					console.log(`Option ${index + 1} added to DOM`);
+				});
+			}
+
+			// Mostrar modal
+			console.log('Showing modal...');
+			modal.style.display = 'flex';
+			modal.classList.add('show');
+			console.log('Modal display:', modal.style.display);
+			console.log('Modal classes:', modal.classList.toString());
+		}
+
+		function closeEmployeeSelector() {
+			console.log('=== Closing Employee Selector ===');
+			const modal = document.getElementById('employeeSelector');
+			if (modal) {
+				console.log('Modal found, hiding...');
+				modal.classList.remove('show');
+				modal.style.display = 'none';
+				console.log('Modal hidden successfully');
+			} else {
+				console.error('Modal not found when trying to close');
+			}
+		}
+
+		function replaceEmployee(assignment, oldEmployee, newEmployee, day, hour, cell) {
+			console.log('=== Replace Employee Debug ===');
+			console.log('Old employee:', oldEmployee);
+			console.log('New employee:', newEmployee);
+			console.log('Day:', day, 'Hour:', hour);
+
+			// En lugar de usar una variable schedule inexistente, trabajamos directamente con el DOM
+			console.log('Working with DOM-based approach...');
+
+			// Encontrar todas las asignaciones en la celda
+			const employeeAssignments = cell.querySelectorAll('.employee-assignment');
+			console.log('Found', employeeAssignments.length, 'employee assignments in cell');
+
+			// Buscar la asignación específica del empleado actual
+			let targetAssignment = null;
+			employeeAssignments.forEach((assign, index) => {
+				const employeeName = assign.textContent.trim();
+				console.log(`Assignment ${index + 1}:`, employeeName);
+				if (employeeName === oldEmployee) {
+					targetAssignment = assign;
+					console.log('Found target assignment for:', oldEmployee);
+				}
+			});
+
+			if (targetAssignment) {
+				console.log('Replacing assignment...');
+
+				// Remover la asignación actual
+				targetAssignment.remove();
+
+				// Agregar la nueva asignación
+				addEmployeeToCell(cell, newEmployee);
+
+				console.log('Employee replaced successfully');
+
+				// Mostrar notificación de confirmación
+				console.log('Showing confirmation notification...');
+				showEmployeeReplaceConfirmation(oldEmployee, newEmployee, day, hourRanges[hours.indexOf(hour)]);
+				console.log('=== Replace Employee Complete ===');
+			} else {
+				console.error('Target assignment not found for employee:', oldEmployee);
+				console.error('Available assignments in cell:');
+				employeeAssignments.forEach((assign, index) => {
+					console.error(`  ${index + 1}: ${assign.textContent.trim()}`);
+				});
+			}
+		}
+
+		function showEmployeeReplaceConfirmation(oldEmployee, newEmployee, day, hourRange) {
+			const message = `✅ Empleado cambiado: ${oldEmployee} → ${newEmployee} en ${day} ${hourRange}`;
+
+			// Crear elemento de notificación temporal
+			const notification = document.createElement('div');
+			notification.style.cssText = `
+				position: fixed;
+				top: 80px;
+				left: 50%;
+				transform: translateX(-50%);
+				background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%);
+				color: white;
+				padding: 15px 25px;
+				border-radius: 25px;
+				font-weight: 600;
+				font-size: 14px;
+				z-index: 1001;
+				box-shadow: 0 8px 25px rgba(23, 162, 184, 0.3);
+				border: 2px solid rgba(255, 255, 255, 0.2);
+				animation: slideDown 0.3s ease;
+			`;
+			notification.textContent = message;
+
+			document.body.appendChild(notification);
+
+			// Eliminar notificación después de 3 segundos
+			setTimeout(() => {
+				if (notification.parentNode) {
+					notification.style.animation = 'slideUp 0.3s ease';
+					setTimeout(() => {
+						if (notification.parentNode) {
+							document.body.removeChild(notification);
+						}
+					}, 300);
+				}
+			}, 3000);
+		}
+
+		// ==================== FUNCIONES PARA HEADER MEJORADO ====================
+		function showCalendarInfo() {
+			const stats = getCalendarStats();
+			alert(`📊 Resumen del Calendario:\n\n` +
+				`👥 Total de empleados: ${stats.totalEmployees}\n` +
+				`📋 Total de asignaciones: ${stats.totalAssignments}\n` +
+				`📈 Cobertura total: ${stats.coverage}%\n` +
+				`⏰ Horas cubiertas: ${stats.coveredHours}/${stats.totalHours}\n` +
+				`📅 Días con asignaciones: ${stats.activeDays}/5`);
+		}
+
+		function exportCalendar() {
+			const data = {
+				employees: employees,
+				calendar: dayEmployees,
+				stats: getCalendarStats(),
+				exportDate: new Date().toISOString()
+			};
+
+			const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+			const url = URL.createObjectURL(blob);
+			const a = document.createElement('a');
+			a.href = url;
+			a.download = `calendario-empleados-${new Date().toISOString().split('T')[0]}.json`;
+			document.body.appendChild(a);
+			a.click();
+			document.body.removeChild(a);
+			URL.revokeObjectURL(url);
+
+			// Feedback visual
+			const btn = event.target;
+			const originalText = btn.innerHTML;
+			btn.innerHTML = '✅ Exportado';
+			setTimeout(() => btn.innerHTML = originalText, 2000);
+		}
+
+		function toggleSettings() {
+			const modal = document.getElementById('settingsModal');
+			if (modal) {
+				modal.classList.add('active');
+				updateWeekDisplay();
+				initializeTimeSelectors(); // Inicializar los valores de los selectores
+			}
+		}
+
+		function closeSettings() {
+			const modal = document.getElementById('settingsModal');
+			if (modal) {
+				modal.classList.remove('active');
+			}
+		}
+
+		function updateWeekDisplay() {
+			const today = new Date();
+			const currentDate = new Date(today);
+			currentDate.setDate(today.getDate() + (currentWeekOffset * 7));
+
+			const startOfWeek = new Date(currentDate);
+			const dayOfWeek = startOfWeek.getDay();
+			const diff = startOfWeek.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
+			startOfWeek.setDate(diff);
+
+			const endOfWeek = new Date(startOfWeek);
+			endOfWeek.setDate(startOfWeek.getDate() + 6);
+
+			const formatDate = (date) => {
+				return date.toLocaleDateString('es-ES', {
+					day: 'numeric',
+					month: 'short'
+				});
+			};
+
+			const weekDisplay = document.getElementById('currentWeekDisplay');
+			const weekDisplayHeader = document.getElementById('weekDisplayHeader');
+			const displayText = `${formatDate(startOfWeek)} - ${formatDate(endOfWeek)}`;
+
+			if (weekDisplay) {
+				weekDisplay.textContent = displayText;
+			}
+
+			if (weekDisplayHeader) {
+				weekDisplayHeader.textContent = displayText;
+			}
+
+			// Actualizar las cabeceras del calendario si está activado mostrar fechas
+			if (showDates) {
+				updateCalendarHeaders();
+			}
+		}
+
+		function changeWeek(direction) {
+			currentWeekOffset += direction;
+			updateWeekDisplay();
+		}
+
+		function goToCurrentWeek() {
+			currentWeekOffset = 0;
+			updateWeekDisplay();
+		}
+
+		// === FUNCIONES PARA CONFIGURACIÓN DE HORARIOS ===
+		function showApplyButton() {
+			const applyBtn = document.getElementById('applyScheduleBtn');
+			const preview = document.getElementById('schedulePreview');
+			const previewText = document.getElementById('previewText');
+
+			if (applyBtn && preview && previewText) {
+				// Obtener valores actuales de los selectores
+				const morningStart = parseInt(document.getElementById('morningStart').value);
+				const morningEnd = parseInt(document.getElementById('morningEnd').value);
+				const afternoonStart = parseInt(document.getElementById('afternoonStart').value);
+				const afternoonEnd = parseInt(document.getElementById('afternoonEnd').value);
+
+				// Validar que las horas sean correctas
+				const isValidMorning = morningStart < morningEnd;
+				const isValidAfternoon = afternoonStart < afternoonEnd;
+
+				if (isValidMorning && isValidAfternoon) {
+					// Mostrar botón y preview
+					applyBtn.style.display = 'block';
+					preview.style.display = 'block';
+
+					// Actualizar texto de preview
+					previewText.innerHTML = `
+						<strong>🌅 Mañana:</strong> ${morningStart}:00 - ${morningEnd}:00 (${morningEnd - morningStart} horas)<br>
+						<strong>🌇 Tarde:</strong> ${afternoonStart}:00 - ${afternoonEnd}:00 (${afternoonEnd - afternoonStart} horas)
+					`;
+				} else {
+					// Ocultar botón si hay errores
+					applyBtn.style.display = 'none';
+					preview.style.display = 'block';
+					previewText.innerHTML = `
+						<span style="color: #ef4444;">⚠️ Error: Las horas de inicio deben ser menores que las de final</span>
+					`;
+				}
+			}
+		}
+
+		function applyScheduleChanges() {
+			const morningStart = parseInt(document.getElementById('morningStart').value);
+			const morningEnd = parseInt(document.getElementById('morningEnd').value);
+			const afternoonStart = parseInt(document.getElementById('afternoonStart').value);
+			const afternoonEnd = parseInt(document.getElementById('afternoonEnd').value);
+
+			// Validaciones finales
+			if (morningStart >= morningEnd) {
+				alert('La hora de inicio de la mañana debe ser menor que la hora de final');
+				return;
+			}
+
+			if (afternoonStart >= afternoonEnd) {
+				alert('La hora de inicio de la tarde debe ser menor que la hora de final');
+				return;
+			}
+
+			// Actualizar la configuración global
+			HORARIOS_CONFIG.mañana.inicio = morningStart;
+			HORARIOS_CONFIG.mañana.final = morningEnd;
+			HORARIOS_CONFIG.tarde.inicio = afternoonStart;
+			HORARIOS_CONFIG.tarde.final = afternoonEnd;
+
+			// Regenerar el array de horas basado en la nueva configuración
+			hours = generateHoursFromConfig();
+
+			// Regenerar los rangos horarios
+			hourRanges = hours.map(hour => generateHourRange(hour));
+
+			// Regenerar el calendario con los nuevos horarios
+			initCalendar();
+
+			// Actualizar la descripción del header
+			updateDescriptionText();
+
+			// Actualizar todas las estadísticas y contadores
+			updateStats();
+			updateHeaderStats();
+			updateEmployeeCounters();
+			updateConfigInfo();
+
+			// Ocultar botón y preview después de aplicar
+			const applyBtn = document.getElementById('applyScheduleBtn');
+			const preview = document.getElementById('schedulePreview');
+			if (applyBtn) applyBtn.style.display = 'none';
+			if (preview) preview.style.display = 'none';
+
+			// Cerrar el modal de configuración
+			closeSettings();
+
+			// Mostrar confirmación
+			alert('✅ Horarios actualizados correctamente');
+
+			console.log('Configuración de horarios actualizada:', HORARIOS_CONFIG);
+		}
+
+		function updateScheduleConfig() {
+			// Esta función ya no se usa directamente, pero la mantenemos por compatibilidad
+			showApplyButton();
+		}
+
+		function initializeTimeSelectors() {
+			// Establecer los valores actuales en los selectores
+			document.getElementById('morningStart').value = HORARIOS_CONFIG.mañana.inicio;
+			document.getElementById('morningEnd').value = HORARIOS_CONFIG.mañana.final;
+			document.getElementById('afternoonStart').value = HORARIOS_CONFIG.tarde.inicio;
+			document.getElementById('afternoonEnd').value = HORARIOS_CONFIG.tarde.final;
+
+			// Ocultar botón y preview al inicializar
+			const applyBtn = document.getElementById('applyScheduleBtn');
+			const preview = document.getElementById('schedulePreview');
+			if (applyBtn) applyBtn.style.display = 'none';
+			if (preview) preview.style.display = 'none';
+		}
+
+		function updateDescriptionText() {
+			const descriptionElement = document.getElementById('description-text');
+			if (descriptionElement) {
+				const morningHours = HORARIOS_CONFIG.mañana.final - HORARIOS_CONFIG.mañana.inicio;
+				const afternoonHours = HORARIOS_CONFIG.tarde.final - HORARIOS_CONFIG.tarde.inicio;
+				descriptionElement.textContent = `Gestiona y distribuye empleados por franjas horarias: Mañana (${HORARIOS_CONFIG.mañana.inicio}:00-${HORARIOS_CONFIG.mañana.final}:00) y Tarde (${HORARIOS_CONFIG.tarde.inicio}:00-${HORARIOS_CONFIG.tarde.final}:00)`;
+			}
+		}
+
+		function toggleDateDisplay() {
+			const toggle = document.getElementById('showDatesToggle');
+			showDates = toggle.checked;
+
+			// Mostrar/ocultar navegación de semanas
+			const weekNav = document.getElementById('weekNavigation');
+			if (weekNav) {
+				weekNav.style.display = showDates ? 'flex' : 'none';
+			}
+
+			updateCalendarHeaders();
+		}
+
+		function updateCalendarHeaders() {
+			const headerCells = [
+				document.getElementById('day-lunes'),
+				document.getElementById('day-martes'),
+				document.getElementById('day-miercoles'),
+				document.getElementById('day-jueves'),
+				document.getElementById('day-viernes')
+			];
+
+			const today = new Date();
+			const currentDate = new Date(today);
+			currentDate.setDate(today.getDate() + (currentWeekOffset * 7));
+
+			const startOfWeek = new Date(currentDate);
+			const dayOfWeek = startOfWeek.getDay();
+			const diff = startOfWeek.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
+			startOfWeek.setDate(diff);
+
+			const dayNames = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+
+			headerCells.forEach((cell, index) => {
+				if (!cell) return;
+
+				const cellDate = new Date(startOfWeek);
+				cellDate.setDate(startOfWeek.getDate() + index);
+
+				if (showDates) {
+					const dayNumber = cellDate.getDate();
+					const monthName = cellDate.toLocaleDateString('es-ES', { month: 'short' });
+					cell.innerHTML = `${dayNames[index]}<br><span style="font-size: 0.8em; color: rgba(255,255,255,0.8); font-weight: 500;">${dayNumber} ${monthName}</span>`;
+				} else {
+					cell.textContent = dayNames[index];
+				}
+			});
+
+			// Mostrar/ocultar navegación de semanas
+			const weekNav = document.getElementById('weekNavigation');
+			if (weekNav) {
+				weekNav.style.display = showDates ? 'flex' : 'none';
+			}
+		}
+
+		function getCalendarStats() {
+			const totalHours = 25; // 5 días × 5 horas
+			let coveredHours = 0;
+			let activeDays = 0;
+
+			Object.keys(dayEmployees).forEach(day => {
+				let dayHasCoverage = false;
+				// Contar las horas cubiertas por día basándose en empleados asignados
+				if (dayEmployees[day] && dayEmployees[day].length > 0) {
+					// Asumimos que si hay empleados asignados al día, cubren las 5 horas
+					coveredHours += 5; // 5 horas por día
+					dayHasCoverage = true;
+				}
+				if (dayHasCoverage) {
+					activeDays++;
+				}
+			});
+
+			return {
+				totalEmployees: employees.length,
+				totalAssignments: Object.values(dayEmployees).reduce((total, dayArray) =>
+					total + (dayArray ? dayArray.length : 0), 0),
+				coverage: Math.round((coveredHours / totalHours) * 100),
+				coveredHours,
+				totalHours,
+				activeDays
+			};
+		}
+
+		function updateHeaderStats() {
+			const stats = getCalendarStats();
+
+			// Verificar que los elementos existan antes de intentar modificarlos
+			const totalEmployeesEl = document.getElementById('totalEmployees');
+			const totalAssignmentsEl = document.getElementById('totalAssignments');
+			const coveragePercentageEl = document.getElementById('coveragePercentage');
+
+			if (totalEmployeesEl) {
+				totalEmployeesEl.textContent = stats.totalEmployees;
+			}
+
+			if (totalAssignmentsEl) {
+				totalAssignmentsEl.textContent = stats.totalAssignments;
+			}
+
+			if (coveragePercentageEl) {
+				coveragePercentageEl.textContent = stats.coverage + '%';
+			}
+		}
+
+		function updateWeekDate() {
+			const today = new Date();
+			const monday = new Date(today);
+			monday.setDate(today.getDate() - today.getDay() + 1);
+			const friday = new Date(monday);
+			friday.setDate(monday.getDate() + 4);
+
+			const options = { day: 'numeric', month: 'short' };
+			const mondayStr = monday.toLocaleDateString('es-ES', options);
+			const fridayStr = friday.toLocaleDateString('es-ES', options);
+
+			document.getElementById('weekDate').textContent = `${mondayStr} - ${fridayStr}`;
+		}
+
+		// ==================== FUNCIONES PARA GESTIÓN MEJORADA DE EMPLEADOS ====================
+		function addMultipleEmployees() {
+			const input = prompt('Introduce los nombres separados por comas:\n(ej: Juan, María, Carlos)');
+			if (input && input.trim()) {
+				const names = input.split(',').map(name => name.trim()).filter(name => name);
+				let added = 0;
+				names.forEach(name => {
+					if (name && !employees.includes(name)) {
+						employees.push(name);
+						employeeColors[name] = generateRandomColor();
+						added++;
+					}
+				});
+				if (added > 0) {
+					updateEmployeesPool();
+					updateStats();
+					updateHeaderStats();
+					updateEmployeeCounters();
+					showNotification(`✅ Se agregaron ${added} empleados`);
+				}
+			}
+		}
+
+		function generateRandomEmployees() {
+			const testNames = [
+				'Ana García', 'Carlos Ruiz', 'María López', 'José Martín', 'Laura Sánchez',
+				'David Torres', 'Carmen Díaz', 'Miguel Ángel', 'Patricia Vega', 'Roberto Herrera'
+			];
+
+			const shuffled = testNames.sort(() => 0.5 - Math.random());
+			const selected = shuffled.slice(0, Math.floor(Math.random() * 6) + 3);
+
+			let added = 0;
+			selected.forEach(name => {
+				if (!employees.includes(name)) {
+					employees.push(name);
+					employeeColors[name] = generateRandomColor();
+					added++;
+				}
+			});
+
+			if (added > 0) {
+				updateEmployeesPool();
+				updateStats();
+				updateHeaderStats();
+				updateEmployeeCounters();
+				showNotification(`🎲 Se generaron ${added} empleados aleatorios`);
+			}
+		}
+
+		function selectAllEmployees() {
+			const cards = document.querySelectorAll('.employee-card');
+			cards.forEach(card => card.classList.toggle('selected'));
+			updateEmployeeCounters();
+		}
+
+		function shuffleEmployees() {
+			for (let i = employees.length - 1; i > 0; i--) {
+				const j = Math.floor(Math.random() * (i + 1));
+				[employees[i], employees[j]] = [employees[j], employees[i]];
+			}
+			updateEmployeesPool();
+			showNotification('🔀 Empleados mezclados');
+		}
+
+		function sortEmployeesAlpha() {
+			employees.sort((a, b) => a.localeCompare(b));
+			updateEmployeesPool();
+			showNotification('🔤 Empleados ordenados A-Z');
+		}
+
+		function clearSelectedEmployees() {
+			const selectedCards = document.querySelectorAll('.employee-card.selected');
+			selectedCards.forEach(card => {
+				const employeeName = card.textContent.replace('×', '').trim();
+				const index = employees.indexOf(employeeName);
+				if (index > -1) {
+					employees.splice(index, 1);
+					delete employeeColors[employeeName];
+				}
+			});
+
+			updateEmployeesPool();
+			updateCalendar();
+			updateStats();
+			updateHeaderStats();
+			updateEmployeeCounters();
+			showNotification('🗑️ Empleados seleccionados eliminados');
+		}
+
+		function updateEmployeeCounters() {
+			const total = employees.length;
+			const available = document.querySelectorAll('#employeesPool .employee-card').length;
+
+			if (document.getElementById('totalCount')) {
+				document.getElementById('totalCount').textContent = total;
+			}
+			if (document.getElementById('availableCount')) {
+				document.getElementById('availableCount').textContent = available;
+			}
+		}
+
+		// ==================== DRAG & DROP MEJORADO ====================
+		function handleEmployeeDrop(event) {
+			event.preventDefault();
+			const pool = event.currentTarget;
+			pool.classList.remove('drag-over');
+
+			const employeeName = event.dataTransfer.getData('text/plain');
+			const sourceDay = event.dataTransfer.getData('source-day');
+			const sourceHour = event.dataTransfer.getData('source-hour');
+
+			if (sourceDay && sourceHour) {
+				removeEmployeeFromDay(employeeName, sourceDay);
+				updateCalendar();
+				updateEmployeesPool();
+				updateStats();
+				updateHeaderStats();
+				showNotification(`👤 ${employeeName} devuelto al pool`);
+			}
+		}
+
+		function handleDragOver(event) {
+			event.preventDefault();
+		}
+
+		function handleDragEnter(event) {
+			event.preventDefault();
+			event.currentTarget.classList.add('drag-over');
+		}
+
+		function handleDragLeave(event) {
+			if (!event.currentTarget.contains(event.relatedTarget)) {
+				event.currentTarget.classList.remove('drag-over');
+			}
+		}
+
+		// ==================== NOTIFICACIONES ====================
+		function showNotification(message, type = 'success') {
+			const notification = document.createElement('div');
+			notification.className = `notification notification-${type}`;
+			notification.textContent = message;
+
+			notification.style.cssText = `
+				position: fixed;
+				top: 20px;
+				right: 20px;
+				padding: 1rem 1.5rem;
+				border-radius: 12px;
+				color: white;
+				font-weight: 600;
+				z-index: 10000;
+				animation: slideInRight 0.3s ease;
+				background: ${type === 'error' ? '#ef4444' : '#22c55e'};
+				box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+			`;
+
+			document.body.appendChild(notification);
+
+			setTimeout(() => {
+				notification.style.animation = 'slideOutRight 0.3s ease';
+				setTimeout(() => document.body.removeChild(notification), 300);
+			}, 3000);
+		}
+
+		// Inicializar la aplicación
+		document.addEventListener('DOMContentLoaded', function () {
+			updateDynamicTexts(); // Actualizar textos dinámicos primero
+			initCalendar();
+			initDaysGrid(); // Inicializar grid de días con drag & drop
+			updateEmployeesPool(); // Inicializar pool de empleados
+			updateStats();
+			updateConfigInfo();
+			updateHeaderStats(); // Actualizar estadísticas del header
+			updateWeekDate(); // Actualizar fecha de la semana
+			updateEmployeeCounters(); // Actualizar contadores
+
+			// Inicializar configuraciones de fechas y semanas
+			const showDatesToggle = document.getElementById('showDatesToggle');
+			if (showDatesToggle) {
+				showDatesToggle.checked = showDates;
+			}
+			updateWeekDisplay();
+			updateCalendarHeaders();
+
+			// Inicializar configuraciones de horarios
+			initializeTimeSelectors();
+			updateDescriptionText();
+
+			// Event listeners para el modal de selección de empleados
+			const employeeModal = document.getElementById('employeeSelector');
+			const employeeCloseBtn = employeeModal.querySelector('.close-btn');
+
+			// Cerrar modal con botón X
+			employeeCloseBtn.addEventListener('click', closeEmployeeSelector);
+
+			// Cerrar modal al hacer clic fuera del contenido
+			employeeModal.addEventListener('click', function (e) {
+				if (e.target === employeeModal) {
+					closeEmployeeSelector();
+				}
+			});
+
+			// Cerrar modal con tecla Escape
+			document.addEventListener('keydown', function (e) {
+				if (e.key === 'Escape' && employeeModal.style.display === 'flex') {
+					closeEmployeeSelector();
+				}
+			});
+
+			// Event listeners para el modal de configuración
+			const settingsModal = document.getElementById('settingsModal');
+
+			// Cerrar modal al hacer clic fuera del contenido
+			settingsModal.addEventListener('click', function (e) {
+				if (e.target === settingsModal) {
+					closeSettings();
+				}
+			});
+
+			// Cerrar modal con tecla Escape
+			document.addEventListener('keydown', function (e) {
+				if (e.key === 'Escape' && settingsModal.classList.contains('active')) {
+					closeSettings();
+				}
+			});
+		});
+	</script>
+</body>
+
+</html>
